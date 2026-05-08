@@ -1,0 +1,37 @@
+.btn {
+  font-family: inherit;
+  padding: 11px 23px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.5s ease;
+}
+
+.primary {
+  background: linear-gradient(135deg, hsl(220, 76%, 39%), hsl(220, 73%, 45%));
+  color: white;
+}
+.primary:hover {
+  background: linear-gradient(140deg, hsl(220, 88%, 35%), hsl(220, 73%, 45%));
+  transform: scale(1.05);
+  box-shadow: 0 6px 25px rgba(99, 102, 241, 1);
+}
+.accent {
+  background: linear-gradient(135deg, hsl(49, 92%, 46%)), hsl(45 100% 65%);
+  color: black;
+}
+.accent:hover {
+  background: linear-gradient(159deg, hsl(49, 92%, 46%)), hsl(45 100% 65%);
+  transform: scale(1.05);
+  box-shadow: 0 6px 25px rgb(250, 231, 62);
+}
+/* 
+linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))
+↳
+linear-gradient(135deg, hsl(220 60% 25%), hsl(220 80% 40%))
+↳
+linear-gradient(135deg, #193366, #144bb8)
+
+*/

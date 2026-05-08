@@ -1,0 +1,59 @@
+.hero-section {
+  display: flex;
+
+  height: 100vh;
+  padding: 1rem 0.5rem;
+}
+.hero-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px;
+  place-items: center;
+  background: wheat;
+}
+.image-container {
+  width: 100%;
+  height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: red;
+}
+img {
+  width: 95%;
+  height: 98%;
+  margin-right: 3rem;
+  object-fit: contain;
+  border-radius: 2rem;
+
+  image-rendering: optimizeQuality;
+}
+.right-content {
+  background: red;
+  display: flex;
+  flex-direction: column;
+}
+.right-content h1 {
+  position: relative;
+}
+/* span {
+  color: hsl(49, 92%, 46%);
+} */
+.prof-subheading-text {
+  margin-top: -30px;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accents);
+}
+.btn-flex {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 25px;
+}
