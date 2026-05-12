@@ -1,76 +1,90 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import "./hero-image-gallery.css";
+
 import galleryimage1 from "../../assets/images/gallery-image1.png";
 import galleryimage2 from "../../assets/images/gallery-image2.png";
 import galleryimage3 from "../../assets/images/gallery-image3.png";
 
 export default function HeroImageGallery() {
-  const imageRef = useRef([]);
+  const containerRef = useRef(null);
+
   useEffect(() => {
-    const images = imageRef.current;
-    if (!images.length) return;
+    const container = containerRef.current;
 
-    gsap.set(images, {
+    if (!container) return;
+
+    const el = container.querySelectorAll("img");
+
+    const slides = gsap.utils.toArray(el);
+
+    if (!slides.length) return;
+
+    gsap.set(slides, {
       opacity: 0,
-      scale: 1.15,
       filter: "blur(5px)",
+      scale: 1.08,
     });
 
-    gsap.set(images[0], {
+    gsap.set(slides[0], {
       opacity: 1,
-      scale: 1,
       filter: "blur(0px)",
+      scale: 1,
     });
 
-    const tl = gsap.timeline({
+    const imageTl = gsap.timeline({
       repeat: -1,
+
       defaults: {
-        duration: 1.5,
-        ease: "power3.inOut",
+        ease: "power2.inOut",
       },
     });
 
-    images.forEach((img, index) => {
-      const nextImage = images[(index + 1) % images.length];
+    slides.forEach((img, i) => {
+      const next = slides[(i + 1) % slides.length];
+      console.log("current:", i, "next:", (i + 1) % slides.length);
+      imageTl.to(
+        {},
+        {
+          duration: 0.9,
+        },
+      );
 
-      tl.to(img, {
-        opacity: 0,
-        scale: 1.2,
-        filter: "blur(4px)",
-      });
-
-      tl.fromTo(
-        nextImage,
+      // fade current image out
+      imageTl.to(
+        img,
         {
           opacity: 0,
-          scale: 1.1,
-          filter: "blur(5px)",
         },
+        ">",
+      );
+
+      // fade next image in
+      imageTl.to(
+        next,
+
         {
           opacity: 1,
           scale: 1,
+          duration: 1.5,
           filter: "blur(0px)",
         },
-        "-=1.2",
-      );
 
-      tl.to({}, { duration: 1.2 });
+        "<",
+      );
     });
+
+    return () => {
+      imageTl.kill();
+    };
   }, []);
 
   const images = [galleryimage1, galleryimage2, galleryimage3];
 
   return (
-    <div className="image-gallery-container">
-      {images.map((img, index) => (
-        <img
-          key={index}
-          ref={(el) => {
-            imageRef.current[index] = el;
-          }}
-          src={img}
-        />
+    <div ref={containerRef} className="image-gallery-container">
+      {images.map((img, i) => (
+        <img key={i} src={img} loading={i === 0 ? "eager" : "lazy"} />
       ))}
     </div>
   );

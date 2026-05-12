@@ -1,11 +1,14 @@
 .image-gallery-container {
   max-width: 615px;
   height: 265px;
-  background: yellow;
+  background: rgba(223, 208, 7, 0.8);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   display: flex;
   border-radius: 14px;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   position: relative;
 }
 
