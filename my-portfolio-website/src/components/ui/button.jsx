@@ -6,10 +6,12 @@ const Button = ({
   type = "button",
   variant = "primary",
   disabled = false,
+  fwidth = "",
+  mtop = "",
 }) => {
   return (
     <button
-      className={`btn ${variant}`}
+      className={`btn ${variant} ${mtop} ${fwidth}`}
       onClick={onClick}
       type={type}
       disabled={disabled}

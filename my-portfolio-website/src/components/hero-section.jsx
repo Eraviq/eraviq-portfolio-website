@@ -1,8 +1,11 @@
+import { ChevronDown } from "lucide-react";
 import HeroImageGallery from "./ui/hero-image-gallery";
 import Button from "./ui/button";
 import "./hero-section.css";
 
-export function HeroSection() {
+export function HeroSection({ scrollToContact }) {
+  const DropDown = ChevronDown;
+
   return (
     <section className="hero-section">
       <div className="right-animation-float"></div>
@@ -12,7 +15,7 @@ export function HeroSection() {
           <div className="image-container-background"></div>
           <div className="image-container">
             <img
-              src="src/assets/images/my-portfolio-image.png"
+              src="src/assets/images/my-portfolio-image1.png"
               alt="My-portfolio-image"
             />
           </div>
@@ -38,6 +41,11 @@ export function HeroSection() {
           </div>
           <HeroImageGallery />
         </div>
+      </div>
+      <div className="dropdown-cont">
+        <button className="bounce-btn" onClick={scrollToContact}>
+          {DropDown && <DropDown className="drop-down" />}
+        </button>
       </div>
     </section>
   );

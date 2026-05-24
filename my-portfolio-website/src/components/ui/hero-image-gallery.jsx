@@ -4,7 +4,7 @@ import "./hero-image-gallery.css";
 
 import galleryimage1 from "../../assets/images/gallery-image1.png";
 import galleryimage2 from "../../assets/images/gallery-image2.png";
-import galleryimage3 from "../../assets/images/gallery-image3.png";
+import galleryimage3 from "../../assets/images/photo-portfolio.png";
 
 export default function HeroImageGallery() {
   const containerRef = useRef(null);
@@ -42,7 +42,7 @@ export default function HeroImageGallery() {
 
     slides.forEach((img, i) => {
       const next = slides[(i + 1) % slides.length];
-      console.log("current:", i, "next:", (i + 1) % slides.length);
+      // console.log("current:", i, "next:", (i + 1) % slides.length);
       imageTl.to(
         {},
         {
