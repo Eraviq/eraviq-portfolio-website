@@ -65,7 +65,7 @@ export function ServicSection() {
               <>
                 {i !== 1 ? (
                   <div key={service.title} className="service-card card-blur">
-                    <div className="service-icon-container card-blur">
+                    <div className="service-icon-container ">
                       {Icon && <Icon className="service-icon" />}
                     </div>
                     <h2>{service.title}</h2>
@@ -98,7 +98,7 @@ export function ServicSection() {
                         <p className="popular">Most Popular</p>
                       </div>
                     )}
-                    <div className="service-icon-container card-blur">
+                    <div className="service-icon-container ">
                       {Icon && <Icon className="service-icon" />}
                     </div>
                     <h2>{service.title}</h2>

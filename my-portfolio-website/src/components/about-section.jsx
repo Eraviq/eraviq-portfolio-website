@@ -33,7 +33,7 @@ const skills = [
 export function AboutSession({ aboutRef }) {
   return (
     <section className="about-section" ref={aboutRef}>
-      <div className="about-content">
+      <div className="about-h-content">
         <h1>
           About <span>ME</span>
         </h1>
@@ -50,7 +50,7 @@ export function AboutSession({ aboutRef }) {
           const Icon = skill?.icon;
           return (
             <div className="card card-blur" key={i}>
-              <div className="card-icon-container card-blur">
+              <div className="card-icon-container ">
                 {Icon && <Icon className="card-icon" />}
               </div>
               <h2>{skill?.title ?? "No Title"}</h2>

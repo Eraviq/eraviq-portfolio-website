@@ -1,0 +1,123 @@
+.s-section {
+  min-height: 100vh;
+  background: hsl(220 20% 12%);
+  padding: 60px 0.5rem 80px 0.5rem;
+}
+.success-cont {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.s-card-cont {
+  /* display: flex; */
+  /* gap: 1rem;
+  align-items: center; */
+  width: 100%;
+  max-width: 750px;
+  padding-bottom: 1.5rem;
+  /* background: red; */
+}
+.s-card {
+  width: 100%;
+  height: 350px;
+  background-color: hsl(220 15% 20%);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  text-size-adjust: 100%;
+  padding: 20px;
+  gap: 0.6rem;
+  border: 1px solid hsl(220 15% 25%);
+  transition: all 0.4s ease-in-out;
+}
+.s-card:hover {
+  transform: matrix(2);
+}
+
+.s-info {
+  text-align: center;
+  padding-bottom: 1.3rem;
+}
+.s-info h1 {
+  font-size: 48px;
+  font-weight: 700;
+  /* padding-bottom: px; */
+}
+.s-info p {
+  font-size: 20px;
+  line-height: 28px;
+  max-width: 672px;
+  margin: 0 190px;
+}
+.testi-text {
+  font-size: 18px;
+  color: #fafafa;
+  font-style: italic;
+  line-height: 24px;
+  margin-bottom: 2px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 12px;
+}
+
+.testi-name {
+  font-size: 18px;
+  color: #fafafa;
+  font-weight: 500;
+  margin: 0;
+  /* margin-bottom: 6px; */
+}
+.testi-company {
+  font-size: 16px;
+  font-weight: 500;
+}
+.testi-project {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 8px 0 0;
+  display: flex;
+  justify-content: center;
+}
+
+.swiper-pagination {
+  position: absolute !important;
+  bottom: 8px !important;
+  left: 45% !important;
+  right: 45% !important;
+  transform: translateX(-45%);
+}
+.swiper-pagination-bullet {
+  width: 17px;
+  height: 6px;
+  border-radius: 20px;
+}
+.swiper-pagination-bullet-active {
+  background-color: gold;
+}
+.metric-cont {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+}
+.metric {
+  font-size: 14px;
+}
+.metric div:nth-child(1) {
+  color: #facc15;
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.metric div:nth-child(2) {
+  color: #9ca3af;
+  font-size: 16px;
+}
