@@ -107,7 +107,7 @@ export function SuccessSection() {
         {/* Success metrics */}
         <div className="metric-cont">
           {metric.map((item) => (
-            <div className="metric">
+            <div className="metric" key={item.metric}>
               <div>{item.metric}</div>
               <div>{item.label}</div>
             </div>
