@@ -35,8 +35,16 @@ export function HeroSection({ scrollToContact }) {
               convert.
             </p>
             <div className="btn-flex">
-              <Button text="Explore My Work" variant="primary" />
-              <Button text="Get In Touch" variant="accent" />
+              <Button
+                text="Explore My Work"
+                variant="primary"
+                padding="g-padding"
+              />
+              <Button
+                text="Get In Touch"
+                variant="accent"
+                padding="g-padding"
+              />
             </div>
           </div>
           <HeroImageGallery />

@@ -1,12 +1,27 @@
 .btn {
   font-family: inherit;
-  padding: 11px 23px;
   border: none;
   border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
   transition: all 0.5s ease;
+}
+.g-padding {
+  padding: 11px 23px;
+}
+.c-padding {
+  padding: 5px 12px;
+}
+.cv-padding {
+  padding: 5px 13px;
+}
+.cg-padding {
+  padding: 12px 32px;
 }
 .mtop {
   margin-top: 18px;
@@ -25,13 +40,51 @@
   box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
 }
 .accent {
-  background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%));
+  /* background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%)); */
   color: black;
+  background: gold;
 }
 .accent:hover {
-  background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%));
-  transform: scale(1.02);
+  /* background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%)); */
+  transform: scale(1.01);
+  background: rgba(255, 217, 0, 0.925);
   box-shadow: 0 3px 10px rgba(238, 195, 6, 0.3);
+}
+.eye-icon {
+  display: flex;
+  align-self: center;
+  justify-content: center;
+}
+.eye-icon svg {
+  width: 16px;
+}
+.blink-btn {
+  border: 1px solid hsl(45 100% 55%);
+  animation: blink 0.4s infinite;
+  color: #fef9c3;
+  transition: all 0.5s ease-in-out;
+}
+.blink-btn:hover {
+  animation: none;
+  background-color: gold;
+  color: black;
+  transform: scale(1.03);
+  box-shadow: 2px 5px 10px rgba(238, 195, 6, 0.514);
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+    background-color: hsla(45, 100%, 55%, 0.603);
+  }
+  50% {
+    opacity: 0.2;
+    background-color: hsla(45, 100%, 65%, 0.5);
+  }
+  /* 100% {
+    background-color: #2563eb;
+  } */
 }
 /* 
 linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))

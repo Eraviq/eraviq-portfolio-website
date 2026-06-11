@@ -3,6 +3,7 @@ import { HeroSection } from "./components/hero-section";
 import { AboutSession } from "./components/about-section";
 import { ServicSection } from "./components/services-section";
 import { SuccessSection } from "./components/success-section";
+import { WorkSection } from "./components/work-section";
 
 function App() {
   const aboutRef = useRef();
@@ -17,6 +18,7 @@ function App() {
       <AboutSession aboutRef={aboutRef} />
       <ServicSection />
       <SuccessSection />
+      <WorkSection />
     </>
   );
 }

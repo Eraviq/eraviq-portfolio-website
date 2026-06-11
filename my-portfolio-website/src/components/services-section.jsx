@@ -83,6 +83,7 @@ export function ServicSection() {
                         text="Get Started"
                         variant="primary"
                         mtop="mtop"
+                        padding="g-padding"
                       />
                     ) : (
                       <Button text="Get Started" variant="accent" mtop="mtop" />
@@ -116,9 +117,15 @@ export function ServicSection() {
                         text="Get Started"
                         variant="primary"
                         mtop="mtop"
+                        padding="g-padding"
                       />
                     ) : (
-                      <Button text="Get Started" variant="accent" mtop="mtop" />
+                      <Button
+                        text="Get Started"
+                        variant="accent"
+                        mtop="mtop"
+                        padding="g-padding"
+                      />
                     )}
                   </div>
                 )}
@@ -166,6 +173,7 @@ export function ServicSection() {
               variant="primary"
               fwidth="f-width"
               mtop="mtop"
+              padding="g-padding"
             />
           </form>
         </div>

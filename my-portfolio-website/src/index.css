@@ -39,6 +39,9 @@
 
   * {
     box-sizing: border-box;
+    h3 {
+      margin: 5px;
+    }
   }
 
   @media (max-width: 1024px) {
@@ -126,17 +129,19 @@ span {
 .card-blur:hover .service-icon-container {
   box-shadow: 0 0 40px hsla(220, 80%, 40%, 0.295);
 }
-.s-card-cont {
+.s-card-cont,
+.w-card-cont {
   position: relative !important;
 }
 
-.swiper-button-prev,
-.swiper-button-next {
+.s-card-cont .swiper-button-prev,
+.s-card-cont .swiper-button-next,
+.w-card-cont .swiper-button-prev,
+.w-card-cont .swiper-button-next {
   width: 40px !important;
   height: 40px !important;
   position: absolute !important;
   border: 1px solid hsl(220 60% 25%);
-  top: 94.5% !important;
   border-radius: 5px;
   display: flex;
   align-items: center;
@@ -144,15 +149,34 @@ span {
   z-index: 50 !important;
   transition: all 0.3s ease-in-out;
 }
-.swiper-button-prev:hover,
-.swiper-button-next:hover {
+.s-card-cont .swiper-button-prev,
+.s-card-cont .swiper-button-next {
+  top: 94.5% !important;
+}
+.w-card-cont .swiper-button-prev,
+.w-card-cont .swiper-button-next {
+  top: 45% !important;
+  background-color: hsla(0, 0%, 13%, 0.87);
+}
+.s-card-cont .swiper-button-prev:hover,
+.s-card-cont .swiper-button-next:hover {
   background-color: hsl(220 60% 25%);
 }
-.swiper-button-next {
+.w-card-cont .swiper-button-prev:hover,
+.w-card-cont .swiper-button-next:hover {
+  background-color: hsl(0, 0%, 0%);
+}
+.s-card-cont .swiper-button-next {
   right: 37% !important;
 }
-.swiper-button-prev {
+.s-card-cont .swiper-button-prev {
   left: 37% !important;
+}
+.w-card-cont .swiper-button-next {
+  right: 3% !important;
+}
+.w-card-cont .swiper-button-prev {
+  left: 3% !important;
 }
 .swiper-navigation-icon {
   color: hsl(220 60% 25%) !important;
@@ -175,7 +199,7 @@ span {
     animation: float 6s ease-in-out infinite;
   }
 
-  .animate-glow:hover {
+  .animate-glow {
     animation: glow 2s ease-in-out infinite alternate;
   }
 
