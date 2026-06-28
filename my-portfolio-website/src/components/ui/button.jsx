@@ -8,6 +8,7 @@ const Button = ({
   variant = "",
   disabled = false,
   fwidth = "",
+  fmw = "",
   mtop = "",
   icon,
   padding = "",
@@ -15,13 +16,13 @@ const Button = ({
 }) => {
   return (
     <button
-      className={`btn ${variant} ${mtop} ${fwidth} ${padding}  ${blink ? "blink-btn" : ""}`}
+      className={`btn ${variant} ${mtop} ${fwidth} ${padding}  ${blink ? "blink-btn" : ""} ${fmw}`}
       onClick={onClick}
       type={type}
       disabled={disabled}
     >
       {icon && <div className="eye-icon">{icon}</div>}
-      {text}{" "}
+      <div>{text} </div>
     </button>
   );
 };

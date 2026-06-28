@@ -1,4 +1,5 @@
 import { Swiper, SwiperSlide } from "swiper/react";
+import { Reveal } from "../hooks/reveal";
 import { Star, ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -59,60 +60,66 @@ export function SuccessSection() {
   return (
     <section className="s-section">
       <div className="success-cont">
-        <div className="s-info">
-          <h1>
-            Success Stories & <span className="s-ection-span">Results</span>
-          </h1>
-          <p>
-            Don't just take my word for it. Here's what my clients say about
-            working with Dominion Tech Studio.
-          </p>
-        </div>
+        <Reveal animation="animate-slide-up" threshold={0.15}>
+          <div className="s-info">
+            <h1>
+              Success Stories & <span className="s-ection-span">Results</span>
+            </h1>
+            <p>
+              Don't just take my word for it. Here's what my clients say about
+              working with Dominion Tech Studio.
+            </p>
+          </div>
+        </Reveal>
 
-        <Swiper
-          modules={[Navigation, Pagination, Autoplay]}
-          slidesPerView={1}
-          spaceBetween={30}
-          navigation={true}
-          pagination={{ clickable: true }}
-          autoplay={{ delay: 3000, disableOnInteraction: false }}
-          className="s-card-cont animate-slide-up"
-        >
-          {testimonials.map((testi) => (
-            <SwiperSlide key={testi.name}>
-              <div className="s-card shadow-glow ">
-                <div className="s-quote-text">
-                  <div className="quote">
-                    {Quote && (
-                      <Quote
-                        className="s-icon"
-                        fill="none"
-                        stroke="hsla(45, 100%, 55%, 0.76)"
-                        size={40}
-                      />
-                    )}
+        <Reveal animation="animate-fade-in" threshold={0.08}>
+          <Swiper
+            modules={[Navigation, Pagination, Autoplay]}
+            slidesPerView={1}
+            spaceBetween={30}
+            navigation={true}
+            pagination={{ clickable: true }}
+            autoplay={{ delay: 3000, disableOnInteraction: false }}
+            className="s-card-cont animate-slide-up"
+          >
+            {testimonials.map((testi) => (
+              <SwiperSlide key={testi.name}>
+                <div className="s-card shadow-glow ">
+                  <div className="s-quote-text">
+                    <div className="quote">
+                      {Quote && (
+                        <Quote
+                          className="s-icon"
+                          fill="none"
+                          stroke="hsla(45, 100%, 55%, 0.76)"
+                          size={40}
+                        />
+                      )}
+                    </div>
+                    <p className="testi-text">{testi.text}</p>
                   </div>
-                  <p className="testi-text">{testi.text}</p>
+                  <div className="s-ratng-name">
+                    <span className="rating">{renderStars(testi.rating)}</span>
+                    <h4 className="testi-name">{testi.name}</h4>
+                    <p className="testi-company">{testi.company}</p>
+                    <span className="testi-project">{testi.project}</span>
+                  </div>
                 </div>
-                <div className="s-ratng-name">
-                  <span className="rating">{renderStars(testi.rating)}</span>
-                  <h4 className="testi-name">{testi.name}</h4>
-                  <p className="testi-company">{testi.company}</p>
-                  <span className="testi-project">{testi.project}</span>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </Reveal>
         {/* Success metrics */}
-        <div className="metric-cont">
-          {metric.map((item) => (
-            <div className="metric" key={item.metric}>
-              <div>{item.metric}</div>
-              <div>{item.label}</div>
-            </div>
-          ))}
-        </div>
+        <Reveal animation="animate-fade-in" threshold={0.07}>
+          <div className="metric-cont">
+            {metric.map((item) => (
+              <div className="metric" key={item.metric}>
+                <div>{item.metric}</div>
+                <div>{item.label}</div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

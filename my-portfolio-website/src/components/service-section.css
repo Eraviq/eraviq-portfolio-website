@@ -1,13 +1,16 @@
 .service-section {
   /* background: linear-gradient(to bottom, #111827cb, #1f2937); */
+  width: 100% !important;
   background: hsl(220, 20, 12);
   min-height: 100vh;
-  padding: 60px 0.5rem 80px 0.5rem;
+  /* padding: 60px 0.5rem 80px 0.5rem; */
+  padding: 80px 24px;
   box-shadow: -5px 0px 40px rgba(hsl(217, 21%, 12%));
 }
 .service-container {
   display: flex;
   flex-direction: column;
+  /* background-color: aqua; */
   align-items: center;
 }
 .service-info {
@@ -17,6 +20,7 @@
 .service-info h1 {
   font-size: 48px;
   font-weight: 700;
+  margin-top: 0;
 }
 .service-info p {
   font-size: 20px;
@@ -29,20 +33,39 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
-  position: relative;
-  /* background: rgb(77, 73, 80); */
-  gap: 1rempx;
   margin: 0 0 64px;
+}
+.badge-position {
+  position: relative;
+  height: 100%;
+}
+.popular-cont {
+  background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%));
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  /* right: 32%; */
+  /* transform: translateX(-50%); */
+  transform: translateX(-50%);
+  border-radius: 14px;
+}
+.popular {
+  color: hsl(220, 25%, 8%);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 4px 16px;
 }
 .service-card,
 .service-card-border {
   /* max-width: auto; */
-  height: 426px;
+  max-height: 522px;
+  height: 100%;
+
   background-color: hsl(220 20% 12%);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
   text-size-adjust: 100%;
   padding: 20px;
@@ -101,26 +124,14 @@
   height: 20px;
   color: hsl(49, 92%, 46%);
 }
-.popular-cont {
-  background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%));
-  position: absolute;
-  top: -13px;
-  left: 45%;
-  right: 45%;
-  padding: 4px 16px;
-  border-radius: 14px;
-}
-.popular {
-  color: hsl(220, 25%, 8%);
-  font-size: 14px;
-  font-weight: 500;
-}
+
 .service-contact-card {
-  width: 672px;
+  max-width: 672px;
+  width: 100%;
   /* height: 340px; */
   background: hsl(220 20% 12%);
   border-radius: 14px;
-  /* align-self: center; */
+  border: 1px solid hsl(220 15% 25%);
   line-height: 24px;
   padding: 20px;
   display: flex;
@@ -188,4 +199,72 @@ textarea {
 input::placeholder,
 textarea::placeholder {
   color: hsl(220, 5%, 60%);
+}
+
+@media (max-width: 1024px) {
+  .service-info h1 {
+    font-size: 36px;
+    margin: 0 0 24px;
+  }
+  .service-info p {
+    margin: 0;
+    padding: 0 5px;
+  }
+  .popular {
+    font-size: 12px;
+  }
+  .service-container {
+    display: flex;
+    flex-direction: column;
+    /* background-color: aqua; */
+    align-items: center;
+    gap: 2rem;
+  }
+  .service-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+  .section-grid {
+    gap: 2rem;
+    margin: 0 0 1rem;
+  }
+}
+@media (max-width: 767px) {
+  .service-container {
+    gap: 1.5rem;
+  }
+  .service-info h1 {
+    margin: 0 0 20px;
+  }
+  .service-info p {
+    padding: 0 15px;
+  }
+  .section-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .service-section {
+    padding: 50px 16px;
+  }
+  .service-info p {
+    font-size: clamp(14px, 3vw, 17px);
+  }
+  .service-contact-card {
+    max-height: 430px;
+    height: 100%;
+    border-radius: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .service-card,
+  .service-card-border {
+    /* max-width: auto; */
+    max-height: 702px;
+    height: 100%;
+  }
+  .service-contact-card {
+    max-height: 500px;
+    height: 100%;
+  }
 }

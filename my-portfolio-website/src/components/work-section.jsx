@@ -4,6 +4,7 @@ import { ExternalLink, X, Eye, Sparkles } from "lucide-react";
 import "swiper/css";
 import "swiper/css/navigation";
 import { Navigation, Thumbs } from "swiper/modules";
+import { Reveal } from "../hooks/reveal";
 import "./work-section.css";
 import portfolio1 from "../assets/images/gallery-image1.png";
 import portfolio2 from "../assets/images/gallery-image2.png";
@@ -116,6 +117,7 @@ const additionalDesigns = [
 ];
 function ViewDetails({ project, close }) {
   return (
+    // OVERLAY FADE IN
     <div className="overlay-view-detail animate-fade-in">
       <div className="close-o-v ">
         <div className="close" onClick={close}>
@@ -140,6 +142,7 @@ function ViewDetails({ project, close }) {
               text="Contact for Similar Project"
               variant="accent"
               padding="g-padding"
+              fmw="fmw-580-o"
             />
           </div>
         </div>
@@ -152,122 +155,156 @@ export function WorkSection() {
   const [thumb, setThumb] = useState(null);
   const [activeGall, setActiveGall] = useState(portfolioWorks[0]);
   const [selectView, setSelectView] = useState(null);
+  const [clickGall, setClickGall] = useState(null);
 
   return (
     <section className="work-section">
       <div className="work-cont">
-        <div className="w-info">
-          <h1>
-            Featured <span className="w-section-span">Designs</span>
-          </h1>
-          <p>
-            Explore my latest work and see how I transform ideas into stunning
-            visual experiences.
-          </p>
-        </div>
-
-        <div className="w-card-cont">
-          <Swiper
-            modules={[Navigation, Thumbs]}
-            thumbs={{ swiper: thumb }}
-            slidesPerView={1}
-            spaceBetween={30}
-            navigation={true}
-            onSlideChange={(swiper) =>
-              setActiveGall(portfolioWorks[swiper.activeIndex])
-            }
-          >
-            {portfolioWorks.map((work) => (
-              <SwiperSlide key={work.name}>
-                <div className="w-card">
-                  <img src={work.image} alt="" />
-                  <div className="overlay-info">
-                    <div className="w-tags-cont">
-                      <div className="category">
-                        <p>{work.category}</p>
+        <Reveal animation="animate-slide-up" threshold={0.15}>
+          <div className="w-info">
+            <h1>
+              Featured <span className="w-section-span">Designs</span>
+            </h1>
+            <p>
+              Explore my latest work and see how I transform ideas into stunning
+              visual experiences.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal animation="animate-slide-up" threshold={0.1}>
+          <div className="w-card-cont">
+            <Swiper
+              modules={[Navigation, Thumbs]}
+              thumbs={{ swiper: thumb }}
+              slidesPerView={1}
+              spaceBetween={30}
+              navigation={true}
+              onSlideChange={(swiper) =>
+                setActiveGall(portfolioWorks[swiper.activeIndex])
+              }
+              className="work-swiper"
+            >
+              {portfolioWorks.map((work) => (
+                <SwiperSlide key={work.name}>
+                  <div className="w-card">
+                    <img src={work.image} alt="" />
+                    <div className="overlay-info">
+                      <div className="w-tags-cont">
+                        <div className="category">
+                          <p>{work.category}</p>
+                        </div>
+                        <div className="tags">
+                          {work.tags.slice(0, 2).map((tag, i) => (
+                            <p key={i}>{tag}</p>
+                          ))}
+                        </div>
                       </div>
-                      <div className="tags">
-                        {work.tags.slice(0, 2).map((tag, i) => (
-                          <p key={i}>{tag}</p>
-                        ))}
+                      <div className="text-info">
+                        <h1 className="title">{work.title}</h1>
+                        <p className="des">{work.description}</p>
                       </div>
-                    </div>
-                    <div className="text-info">
-                      <h1 className="title">{work.title}</h1>
-                      <p className="des">{work.description}</p>
                     </div>
                   </div>
-                </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
-          <div className="detail-btn">
-            <Button
-              text="View Details"
-              variant="accent"
-              icon={<Eye />}
-              padding="c-padding"
-              onClick={() => setSelectView(activeGall)}
-            />
-            <Button
-              text="Get Similar Design"
-              blink={true}
-              icon={<Sparkles />}
-              padding="cv-padding"
-            />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+
+            <div className="detail-btn">
+              <Button
+                text="View Details"
+                variant="accent"
+                icon={<Eye />}
+                padding="c-padding"
+                onClick={() => setSelectView(activeGall)}
+                fmw="fmw-639"
+              />
+              <Button
+                text="Get Similar Design"
+                blink={true}
+                icon={<Sparkles />}
+                padding="cv-padding"
+                fmw="fmw-580"
+              />
+            </div>
           </div>
-        </div>
+        </Reveal>
         {selectView && (
           <ViewDetails project={selectView} close={() => setSelectView(null)} />
         )}
+        <Reveal animation="animate-scale-in" threshold={0.07}>
+          <Swiper
+            slidesPerView={3}
+            spaceBetween={12}
+            onSwiper={setThumb}
+            watchSlidesProgress={true}
+            freeMode={true}
+            className="slide-w"
+          >
+            {portfolioWorks.map((w) => (
+              <SwiperSlide key={w.name} className="slide">
+                <img src={w.image} alt="" />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </Reveal>
 
-        <Swiper
-          // slidesPerView={4}
-          spaceBetween={12}
-          onSwiper={setThumb}
-          watchSlidesProgress
-          className="slide-w"
-        >
-          {portfolioWorks.map((w) => (
-            <SwiperSlide key={w.name} className="slide">
-              <img src={w.image} alt="" />
-            </SwiperSlide>
-          ))}
-        </Swiper>
         <div className="discovery">
-          <div className="dis-info">
-            <h3>
-              More <span>Design Excellence</span>
-            </h3>
-            <p>
-              Discover our diverse portfolio spanning logos, packaging, flyers,
-              branding, and digital designs.
-            </p>
-          </div>
+          <Reveal animation="animate-fade-in" threshold={0.08}>
+            <div className="dis-info">
+              <h3>
+                More <span>Design Excellence</span>
+              </h3>
+              <p>
+                Discover our diverse portfolio spanning logos, packaging,
+                flyers, branding, and digital designs.
+              </p>
+            </div>
+          </Reveal>
+
           <div className="gallery">
-            {additionalDesigns.map((gall) => (
-              <div className="gallery-cont" key={gall.title}>
-                <div className="gall-img-cont">
-                  <img src={gall.image} alt="" />
-                  <div className="overlay-tag-cate">
-                    <p>{gall.category}</p>
+            {additionalDesigns.map((gall, i) => (
+              <>
+                <Reveal
+                  animation="animate-scale-in"
+                  threshold={0.08}
+                  delay={`${i * 0.1}s`}
+                  key={gall.title}
+                >
+                  <div className="gallery-cont">
+                    <div className="gall-img-cont">
+                      <img
+                        onClick={() => setClickGall(gall)}
+                        src={gall.image}
+                        alt=""
+                      />
+                      <div className="overlay-tag-cate">
+                        <p>{gall.category}</p>
+                      </div>
+                      <div className="overlay-tag-title">
+                        <h2>{gall.title}</h2>
+                      </div>
+                    </div>
+                    <div className="gall-des">
+                      <div className="gall-tag">
+                        {gall.tags.slice(0, 2).map((tag, i) => (
+                          <p key={i}>{tag}</p>
+                        ))}
+                      </div>
+                      <p className="gall-parag">{gall.description}</p>
+                    </div>
                   </div>
-                  <div className="overlay-tag-title">
-                    <h2>{gall.title}</h2>
-                  </div>
-                </div>
-                <div className="gall-des">
-                  <div className="gall-tag">
-                    {gall.tags.slice(0, 2).map((tag, i) => (
-                      <p key={i}>{tag}</p>
-                    ))}
-                  </div>
-                  <p className="gall-parag">{gall.description}</p>
-                </div>
-              </div>
+                </Reveal>
+                {clickGall && (
+                  <ViewDetails
+                    project={clickGall}
+                    close={() => setClickGall(null)}
+                  />
+                )}
+              </>
             ))}
           </div>
         </div>
+
         <Button
           text="Get Started Today"
           variant="accent"

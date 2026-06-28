@@ -1,6 +1,7 @@
 .image-gallery-container {
-  max-width: 615px;
-  height: 265px;
+  /* max-width: 615px; */
+  width: 100%;
+  height: clamp(150px, 50vw, 265px);
   background: rgba(223, 208, 7, 0.8);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -18,3 +19,9 @@
   object-fit: cover;
   position: absolute;
 }
+
+/* @media (max-width: 639px) {
+  .image-gallery-container {
+    height: 235px;
+  }
+} */

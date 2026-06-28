@@ -1,14 +1,11 @@
 .s-section {
   min-height: 100vh;
+  width: 100% !important;
   background: hsl(220 20% 12%);
-  padding: 60px 0.5rem 80px 0.5rem;
+  /* padding: 60px 0.5rem 80px 0.5rem; */
+  padding: 80px 24px;
 }
-.success-cont {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
+
 .s-card-cont {
   /* display: flex; */
   /* gap: 1rem;
@@ -16,11 +13,12 @@
   width: 100%;
   max-width: 750px;
   padding-bottom: 1.5rem;
-  /* background: red; */
 }
 .s-card {
+  /* background: red; */
   width: 100%;
-  height: 350px;
+  max-height: 350px;
+  height: 100%;
   background-color: hsl(220 15% 20%);
   border-radius: 8px;
   display: flex;
@@ -40,17 +38,22 @@
 .s-info {
   text-align: center;
   padding-bottom: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .s-info h1 {
   font-size: 48px;
   font-weight: 700;
-  /* padding-bottom: px; */
+  margin: 0 0 16px;
+  /* margin-bottom: 16px; */
 }
 .s-info p {
   font-size: 20px;
   line-height: 28px;
   max-width: 672px;
   margin: 0 190px;
+  /* margin-top: 10px; */
 }
 .testi-text {
   font-size: 18px;
@@ -94,8 +97,8 @@
   transform: translateX(-45%);
 }
 .swiper-pagination-bullet {
-  width: 17px;
-  height: 6px;
+  width: clamp(10px, 5vw, 17px);
+  height: clamp(2px, 2vw, 6px);
   border-radius: 20px;
 }
 .swiper-pagination-bullet-active {
@@ -120,4 +123,133 @@
 .metric div:nth-child(2) {
   color: #9ca3af;
   font-size: 16px;
+}
+
+@media (max-width: 1024px) {
+  .success-cont {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .s-info h1 {
+    font-size: 36px;
+  }
+  .s-info p {
+    margin: 0 40px;
+  }
+  .s-card-cont {
+    padding-bottom: 4rem;
+  }
+  .s-card {
+    max-height: 700px;
+    height: 100%;
+  }
+  .swiper-pagination {
+    bottom: 15px !important;
+    z-index: 50 !important;
+  }
+}
+@media (max-width: 767px) {
+  .s-info p {
+    margin: 0 30px;
+  }
+  .s-card p {
+    line-height: 28px;
+    margin: 0 19px;
+  }
+  .metric div:nth-child(1) {
+    font-size: clamp(27px, 4vw, 29px);
+  }
+  .metric div:nth-child(2) {
+    font-size: clamp(12px, 3vw, 13px);
+  }
+}
+@media (max-width: 639px) {
+  .s-section {
+    padding: 50px 16px;
+  }
+  .s-info h1 {
+    font-size: clamp(26px, 5vw, 30px);
+  }
+  .s-info p {
+    font-size: clamp(14px, 3vw, 17px);
+  }
+  .s-card p {
+    font-size: clamp(14px, 3vw, 17px);
+    line-height: 28px;
+    margin: 0 19px;
+  }
+  .testi-name {
+    font-size: clamp(14px, 3vw, 17px);
+  }
+  .testi-company {
+    font-size: clamp(12px, 3vw, 13px);
+  }
+  .swiper-pagination {
+    bottom: 17px !important;
+  }
+  .metric-cont {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+@media (max-width: 380px) {
+  .swiper-pagination {
+    bottom: 18px !important;
+  }
+  .swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+}
+@media (max-width: 310px) {
+  .metric-cont {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 280px) {
+  .swiper-pagination {
+    bottom: 20px !important;
+  }
+
+  .s-card {
+    max-height: 600px;
+    height: 100%;
+  }
+}
+@media (max-width: 239px) {
+  .swiper-pagination {
+    bottom: 25px !important;
+  }
+
+  .s-card {
+    max-height: 600px;
+    height: 100%;
+  }
+}
+@media (max-width: 199px) {
+  .swiper-pagination-bullet {
+    width: 8px;
+    height: 8px;
+  }
+  .swiper-pagination {
+    bottom: 32px !important;
+  }
+  .swiper-pagination-bullet {
+    margin: 2px !important;
+  }
+  /* .swiper-pagination-bullet {
+  width: clamp(10px, 5vw, 17px);
+  height: clamp(2px, 2vw, 6px);
+  border-radius: 20px;
+} */
+
+  .s-card {
+    max-height: 900px;
+    height: 100%;
+  }
 }

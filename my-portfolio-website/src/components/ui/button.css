@@ -4,6 +4,7 @@
   border-radius: 5px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
   cursor: pointer;
@@ -50,6 +51,16 @@
   background: rgba(255, 217, 0, 0.925);
   box-shadow: 0 3px 10px rgba(238, 195, 6, 0.3);
 }
+.border {
+  /* background: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%)); */
+  color: white;
+  background: none;
+  border: 1px solid white;
+}
+.border:hover {
+  background-color: white;
+  color: rgb(14, 16, 109);
+}
 .eye-icon {
   display: flex;
   align-self: center;
@@ -94,3 +105,37 @@ linear-gradient(135deg, hsl(220 60% 25%), hsl(220 80% 40%))
 linear-gradient(135deg, #193366, #144bb8)
 
 */
+@media (max-width: 639px) {
+  .fmw-639 {
+    width: 100%;
+  }
+  /* .btn {
+    flex-direction: row !important;
+  } */
+}
+@media (max-width: 580px) {
+  .fmw-580 {
+    width: 100%;
+  }
+  .fmw-580-o {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .fmw-580 {
+    font-size: clamp(12px, 3vw, 13px);
+  }
+  .fmw-580-o {
+    font-size: clamp(12px, 4vw, 14px);
+  }
+}
+
+@media (max-width: 280px) {
+  .btn {
+    font-size: 12px;
+  }
+  .eye-icon svg {
+    width: 13px;
+  }
+}

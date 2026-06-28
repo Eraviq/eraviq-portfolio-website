@@ -1,4 +1,5 @@
 import { Palette, Zap, Star, CheckCircle } from "lucide-react";
+import { Reveal } from "../hooks/reveal";
 import Button from "./ui/button";
 import "./service-section.css";
 
@@ -48,22 +49,58 @@ export function ServicSection() {
   return (
     <section className="service-section">
       <div className="service-container">
-        <div className="service-info">
-          <h1>
-            My <span> Services</span>
-          </h1>
-          <p>
-            Professional graphic design services tailored to elevate your brand
-            and create lasting impressions.
-          </p>
-        </div>
+        <Reveal animation="animate-slide-up" threshold={0.15}>
+          <div className="service-info">
+            <h1>
+              My <span> Services</span>
+            </h1>
+            <p>
+              Professional graphic design services tailored to elevate your
+              brand and create lasting impressions.
+            </p>
+          </div>
+        </Reveal>
 
         <div className="section-grid">
           {services.map((service, i) => {
             const Icon = service?.icon;
             return (
-              <>
-                {i !== 1 ? (
+              <Reveal
+                animation="animate-scale-in"
+                threshold={0.08}
+                delay={`${i * 0.1}s`}
+                key={service.title}
+              >
+                {i == 1 ? (
+                  <div key={service.title} className="badge-position">
+                    <div className="service-card-border card-blur">
+                      {service.popular && (
+                        <div className="popular-cont">
+                          <p className="popular">Most Popular</p>
+                        </div>
+                      )}
+                      <div className="service-icon-container ">
+                        {Icon && <Icon className="service-icon" />}
+                      </div>
+                      <h2>{service.title}</h2>
+                      <p className="service-des">{service.description}</p>
+                      {/* <div className="service-feature"> */}
+                      {service.features.map((features) => (
+                        <div className="service-feature" key={features}>
+                          <CircleCheck className="checkicon" />
+                          <p>{features}</p>
+                        </div>
+                      ))}
+                      {/* </div> */}
+                      <Button
+                        text="Get Started"
+                        variant="accent"
+                        mtop="mtop"
+                        padding="g-padding"
+                      />
+                    </div>
+                  </div>
+                ) : (
                   <div key={service.title} className="service-card card-blur">
                     <div className="service-icon-container ">
                       {Icon && <Icon className="service-icon" />}
@@ -78,105 +115,65 @@ export function ServicSection() {
                       </div>
                     ))}
                     {/* </div> */}
-                    {i !== 1 ? (
-                      <Button
-                        text="Get Started"
-                        variant="primary"
-                        mtop="mtop"
-                        padding="g-padding"
-                      />
-                    ) : (
-                      <Button text="Get Started" variant="accent" mtop="mtop" />
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    key={service.title}
-                    className="service-card-border card-blur"
-                  >
-                    {service.popular && (
-                      <div className="popular-cont">
-                        <p className="popular">Most Popular</p>
-                      </div>
-                    )}
-                    <div className="service-icon-container ">
-                      {Icon && <Icon className="service-icon" />}
-                    </div>
-                    <h2>{service.title}</h2>
-                    <p className="service-des">{service.description}</p>
-                    {/* <div className="service-feature"> */}
-                    {service.features.map((features) => (
-                      <div className="service-feature" key={features}>
-                        <CircleCheck className="checkicon" />
-                        <p>{features}</p>
-                      </div>
-                    ))}
-                    {/* </div> */}
-                    {i !== 1 ? (
-                      <Button
-                        text="Get Started"
-                        variant="primary"
-                        mtop="mtop"
-                        padding="g-padding"
-                      />
-                    ) : (
-                      <Button
-                        text="Get Started"
-                        variant="accent"
-                        mtop="mtop"
-                        padding="g-padding"
-                      />
-                    )}
+
+                    <Button
+                      text="Get Started"
+                      variant="primary"
+                      mtop="mtop"
+                      padding="g-padding"
+                    />
                   </div>
                 )}
-              </>
+              </Reveal>
             );
           })}
         </div>
-        <div className="service-contact-card">
-          <div className="service-contact-info">
-            <h2>Start Your Project</h2>
-            <p>
-              Ready to bring your vision to life? Get in touch and let's create
-              something amazing together.
-            </p>
-          </div>
 
-          <form action="" className="service-contact-form">
-            <div className="input-name-email">
-              <div>
-                <input
-                  type="text"
-                  placeholder="Your Name"
-                  className="input-name"
-                  id="name"
-                />
-              </div>
-              <div>
-                <input
-                  type="email"
-                  placeholder="Your Email"
-                  className="input-email"
-                  id="email"
-                />
-              </div>
+        <Reveal animation="animate-fade-in" threshold={0.07}>
+          <div className="service-contact-card">
+            <div className="service-contact-info">
+              <h2>Start Your Project</h2>
+              <p>
+                Ready to bring your vision to life? Get in touch and let's
+                create something amazing together.
+              </p>
             </div>
-            <div>
-              <textarea
-                placeholder="Tell me about your project..."
-                rows={4}
-                id="text"
+            <form action="" className="service-contact-form">
+              <div className="input-name-email">
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Your Name"
+                    className="input-name"
+                    id="name"
+                  />
+                </div>
+                <div>
+                  <input
+                    type="email"
+                    placeholder="Your Email"
+                    className="input-email"
+                    id="email"
+                  />
+                </div>
+              </div>
+              <div>
+                <textarea
+                  placeholder="Tell me about your project..."
+                  rows={4}
+                  id="text"
+                />
+              </div>
+              <Button
+                text="Get Started"
+                variant="primary"
+                fwidth="f-width"
+                mtop="mtop"
+                padding="g-padding"
               />
-            </div>
-            <Button
-              text="Get Started"
-              variant="primary"
-              fwidth="f-width"
-              mtop="mtop"
-              padding="g-padding"
-            />
-          </form>
-        </div>
+            </form>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

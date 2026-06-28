@@ -10,18 +10,22 @@ export function HeroSection({ scrollToContact }) {
     <section className="hero-section">
       <div className="right-animation-float"></div>
       <div className="left-animation-float"></div>
+
       <div className="hero-container">
         <div className="image-wrapper">
-          <div className="image-container-background"></div>
-          <div className="image-container">
+          <div className="image-container animate-slide-up">
             <img
               src="src/assets/images/my-portfolio-image1.png"
               alt="My-portfolio-image"
             />
+            <div className="image-name">
+              <h3>Clement Timothy</h3>
+              <p>Creative Director</p>
+            </div>
           </div>
         </div>
 
-        <div className="right-hero-info">
+        <div className="right-hero-info animate-fade-in">
           <div className="right-hero-info-text">
             <h1>
               Hi,I'm <span>Clement</span>
@@ -39,14 +43,17 @@ export function HeroSection({ scrollToContact }) {
                 text="Explore My Work"
                 variant="primary"
                 padding="g-padding"
+                fmw="fmw"
               />
               <Button
                 text="Get In Touch"
                 variant="accent"
                 padding="g-padding"
+                fmw="fmw"
               />
             </div>
           </div>
+
           <HeroImageGallery />
         </div>
       </div>
