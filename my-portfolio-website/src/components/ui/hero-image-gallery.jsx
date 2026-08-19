@@ -4,7 +4,7 @@ import "./hero-image-gallery.css";
 
 import galleryimage1 from "../../assets/images/gallery-image1.png";
 import galleryimage2 from "../../assets/images/gallery-image2.png";
-import galleryimage3 from "../../assets/images/photo-portfolio.png";
+import galleryimage3 from "../../assets/images/gallery-image3.png";
 
 export default function HeroImageGallery() {
   const containerRef = useRef(null);

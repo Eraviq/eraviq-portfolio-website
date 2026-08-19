@@ -2,7 +2,9 @@
   min-height: 100vh;
   background: hsl(220 25% 8%);
   /* padding: 60px 0.5rem 80px 0.5rem; */
+  width: 100%;
   padding: 80px 24px;
+  scroll-margin-top: -20px;
 }
 .work-cont {
   display: flex;
@@ -77,18 +79,33 @@
 .w-card::after {
   content: "";
   position: absolute;
-  bottom: -15px;
+  /* bottom: -15px; */
   left: 0;
   right: 0;
+  bottom: 0;
   width: 100%;
-  height: 200px;
-  filter: blur(20px);
-
-  background: linear-gradient(
+  height: 220px;
+  /* height: 100%; */
+  filter: blur(5px);
+  backdrop-filter: blur(0.01px);
+  border-top: 1px solid #fad710;
+  /* background: linear-gradient(
     to bottom,
     hsla(0, 0%, 8%, 0.055),
-    hsl(0, 2%, 12%)
-  );
+    hsl(0, 2%, 12%) 
+
+  ); */
+  /* background: radial-gradient(
+    ellipse 80% 85% at left bottom,
+    rgb(0, 0, 0) 0%,
+    rgb(0, 0, 0) 30%,
+    rgb(0, 0, 0) 40%,
+    rgb(0, 0, 0) 60%,
+    transparent 90%
+  ); */
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.75) 30%, transparent),
+    linear-gradient(to top, rgba(0, 0, 0, 0.788), transparent 0%);
 }
 .overlay-info {
   position: absolute;
@@ -100,6 +117,14 @@
   width: clamp(200px, 80vw, 100%);
   padding: 2px 8px;
   z-index: 1;
+  /* background-color: blue; */
+  /* backdrop-filter: blur(5px);
+  background: linear-gradient(
+    90deg,
+    rgba(10, 10, 15, 0.9) 0% rgba(10, 10, 15, 0.75) 35%,
+    rgba(10, 10, 15, 0.35) 65%,
+    transparent 100%
+  ); */
 }
 
 .w-tags-cont,
@@ -190,6 +215,7 @@
   max-height: 100vh;
   position: fixed;
   inset: 0;
+  /* background: #fad710a1; */
   background-color: hsla(218, 27%, 8%, 0.61);
   display: flex;
   align-items: center;
@@ -203,10 +229,20 @@
   max-width: 880px;
   max-height: 90vh;
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow-y: auto;
-  border-radius: 12px;
   box-shadow: 0 0 40px hsla(220, 80%, 40%, 0.295);
+  background: hsl(220 20% 12%);
+  border: 1px solid hsl(220 15% 25%);
+  border-radius: 16px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-y: auto;
+}
+.close-o-v::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 .close {
   width: 30px;
@@ -235,15 +271,10 @@
 }
 .o-v-cont {
   width: 100%;
-  /* height: 611px; */
-  /* max-width: 880px;
-  max-height: 90vh; */
-  background-color: hsl(220 20% 12%);
-
-  padding: clamp(10px, 5vw, 34px);
-
+  padding: clamp(10px, 4vw, 34px);
   text-size-adjust: 100%;
 }
+
 .o-v-img-cont {
   width: 100%;
   height: 385px;
@@ -315,7 +346,7 @@
   margin: 0 0 10px;
 }
 .dis-info p {
-  font-size: 16px;
+  font-size: clamp(12px, 3.5vw, 16px);
   line-height: 28px;
   max-width: 670px;
   margin: 0 0 15px;
@@ -420,7 +451,7 @@
   font-size: 14px;
 }
 .gall-des p {
-  font-size: 14px;
+  font-size: clamp(12px, 4vw, 14px);
   text-align: left;
 }
 .overlay-tag-title h2 {
@@ -447,13 +478,7 @@
   .detail-btn {
     left: 39px;
   }
-  /* .w-card {
-    height: 384px;
-  } */
-  .overlay-view-detail {
-    left: 1rem;
-    right: 1rem;
-  }
+
   .o-v-cate p {
     font-size: clamp(13px, 3vw, 15px);
   }
@@ -482,10 +507,17 @@
   .dis-info p {
     margin: 0 0 1rem;
   }
+  .overlay-view-detail {
+    padding: 0 15px;
+  }
 }
 @media (max-width: 767px) {
+  .dis-info h3 {
+    font-size: clamp(24px, 5vw, 30px);
+  }
   .w-info p {
-    margin: 0 40px;
+    /* margin: 0 40px; */
+    margin: 0 clamp(16px, 5vw, 40px);
   }
   .overlay-info {
     left: 22px;
@@ -506,13 +538,19 @@
   .o-v-tag p {
     font-size: clamp(10px, 3vw, 13px);
   }
+  .dis-info p {
+    margin: 0 40px 16px 40px;
+  }
 }
 @media (max-width: 639px) {
   /* .work-section {
-    padding: 50px 16px;
+    padding: 50px 30px;
   } */
   .w-info {
     padding-bottom: 0.5rem;
+  }
+  .w-info h1 {
+    font-size: clamp(26px, 5.5vw, 30px);
   }
   .w-info p {
     font-size: clamp(14px, 3vw, 17px);
@@ -535,6 +573,9 @@
   }
   .title {
     margin: 7px 0;
+  }
+  .overlay-view-detail {
+    padding: 0 13px;
   }
 }
 @media (max-width: 580px) {
@@ -569,7 +610,10 @@
 }
 @media (max-width: 380px) {
   .work-section {
-    padding: 40px 8px;
+    padding: 40px 10px;
+  }
+  .overlay-view-detail {
+    padding: 0 8px;
   }
 }
 

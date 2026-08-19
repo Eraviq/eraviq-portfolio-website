@@ -1,9 +1,10 @@
 import { ChevronDown } from "lucide-react";
+import sendMessage from "../utils/openWhatsapp";
 import HeroImageGallery from "./ui/hero-image-gallery";
 import Button from "./ui/button";
 import "./hero-section.css";
 
-export function HeroSection({ scrollToContact }) {
+export function HeroSection({ scrollTov, aboutRef, workRef, contactRef }) {
   const DropDown = ChevronDown;
 
   return (
@@ -28,7 +29,7 @@ export function HeroSection({ scrollToContact }) {
         <div className="right-hero-info animate-fade-in">
           <div className="right-hero-info-text">
             <h1>
-              Hi,I'm <span>Clement</span>
+              Hi,I'm <span className="h1-accent">Clement</span>
             </h1>
             <span className="prof-subheading-text">
               Professional Graphic Designer
@@ -44,12 +45,14 @@ export function HeroSection({ scrollToContact }) {
                 variant="primary"
                 padding="g-padding"
                 fmw="fmw"
+                onClick={() => scrollTov(workRef)}
               />
               <Button
                 text="Get In Touch"
                 variant="accent"
                 padding="g-padding"
                 fmw="fmw"
+                onClick={() => scrollTov(contactRef)}
               />
             </div>
           </div>
@@ -58,7 +61,7 @@ export function HeroSection({ scrollToContact }) {
         </div>
       </div>
       <div className="dropdown-cont">
-        <button className="bounce-btn" onClick={scrollToContact}>
+        <button className="bounce-btn" onClick={() => scrollTov(aboutRef)}>
           {DropDown && <DropDown className="drop-down" />}
         </button>
       </div>

@@ -2,7 +2,7 @@
   /* background: linear-gradient(to bottom, #111827cb, #1f2937); */
   width: 100% !important;
   background: hsl(220, 20%, 12%);
-  min-height: 100vh;
+  /* min-height: 100vh; */
   /* padding: 60px 0.5rem 80px 0.5rem; */
   padding: 80px 24px;
   position: relative;
@@ -99,6 +99,8 @@
 }
 
 @media (max-width: 1024px) {
+  .about-section {
+  }
   .about-h-content h1 {
     font-size: 36px;
   }
@@ -123,7 +125,7 @@
 @media (max-width: 767px) {
   .about-h-content p {
     max-width: 672px;
-    padding: 0 40px;
+    margin: 0 clamp(16px, 5vw, 80px);
     font-size: clamp(17px, 3vw, 18px);
   }
   .stat h1 {
@@ -139,6 +141,9 @@
   }
   .about-h-content {
     margin: 0 0 50px;
+  }
+  .about-h-content h1 {
+    font-size: clamp(26px, 5.5vw, 30px);
   }
   .about-h-content p {
     font-size: clamp(14px, 3.5vw, 17px);

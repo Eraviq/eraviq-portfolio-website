@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { ExternalLink, X, Eye, Sparkles } from "lucide-react";
 import "swiper/css";
 import "swiper/css/navigation";
 import { Navigation, Thumbs } from "swiper/modules";
+import sendMessage from "../utils/openWhatsapp";
 import { Reveal } from "../hooks/reveal";
 import "./work-section.css";
-import portfolio1 from "../assets/images/gallery-image1.png";
-import portfolio2 from "../assets/images/gallery-image2.png";
-import portfolio3 from "../assets/images/photo-portfolio.png";
+import portfolio1 from "../assets/images/work-image1.png";
+import portfolio2 from "../assets/images/work-image2.png";
+import portfolio3 from "../assets/images/work-image3.png";
+import portfolio4 from "../assets/images/work-image4.png";
+import portfolio5 from "../assets/images/work-image5.png";
+import portfolio6 from "../assets/images/work-image6.png";
 import Button from "./ui/button";
 
 const portfolioWorks = [
@@ -18,7 +22,7 @@ const portfolioWorks = [
     category: "Marketing Design",
     description:
       "Eye-catching promotional flyer with modern typography and vibrant colors that drive engagement and conversions.",
-    image: portfolio3,
+    image: portfolio1,
     tags: ["Flyer Design", "Marketing", "Print Design"],
   },
   {
@@ -36,7 +40,7 @@ const portfolioWorks = [
     category: "Restaurant Branding",
     description:
       "Complete brand identity and marketing materials for a traditional home-cooked food business featuring vibrant colors and appetizing visuals.",
-    image: portfolio1,
+    image: portfolio3,
     tags: ["Food Branding", "Marketing Design", "Print Design"],
   },
   {
@@ -45,7 +49,7 @@ const portfolioWorks = [
     category: "Product Design",
     description:
       "Luxury cosmetic product branding with premium golden aesthetics and elegant typography for high-end skincare products.",
-    image: portfolio2,
+    image: portfolio4,
     tags: ["Product Design", "Luxury Branding", "Cosmetics"],
   },
   {
@@ -54,7 +58,7 @@ const portfolioWorks = [
     category: "Menu Design",
     description:
       "Comprehensive food menu design with organized layout showcasing diverse meal options and professional food photography presentation.",
-    image: portfolio3,
+    image: portfolio5,
     tags: ["Menu Design", "Food Photography", "Layout Design"],
   },
 ];
@@ -84,7 +88,7 @@ const additionalDesigns = [
     category: "Marketing Materials",
     description:
       "Professional flyer designs for business promotion with clear messaging and compelling visual hierarchy.",
-    image: portfolio2,
+    image: portfolio3,
     tags: ["Flyer Design", "Marketing", "Business Promotion"],
   },
   {
@@ -93,7 +97,7 @@ const additionalDesigns = [
     category: "Brand Design",
     description:
       "Complete branding solutions including logos, business cards, letterheads, and brand guidelines.",
-    image: portfolio1,
+    image: portfolio4,
     tags: ["Brand Identity", "Corporate Design", "Business Materials"],
   },
   {
@@ -102,7 +106,7 @@ const additionalDesigns = [
     category: "Digital Design",
     description:
       "Eye-catching social media graphics and digital marketing materials optimized for online platforms.",
-    image: portfolio3,
+    image: portfolio5,
     tags: ["Digital Design", "Social Media", "Online Marketing"],
   },
   {
@@ -111,11 +115,17 @@ const additionalDesigns = [
     category: "Corporate Design",
     description:
       "Business cards, letterheads, and corporate stationery designs that reflect professionalism and brand identity.",
-    image: portfolio1,
+    image: portfolio6,
     tags: ["Stationery", "Corporate", "Business Cards"],
   },
 ];
 function ViewDetails({ project, close }) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
   return (
     // OVERLAY FADE IN
     <div className="overlay-view-detail animate-fade-in">
@@ -125,7 +135,7 @@ function ViewDetails({ project, close }) {
         </div>
         <div className="o-v-cont" key={project.title}>
           <div className="o-v-img-cont">
-            <img src={project.image} alt="" />
+            <img src={project?.image} alt="" />
           </div>
           <div className="o-v-info">
             <div className="o-v-cate">
@@ -143,6 +153,9 @@ function ViewDetails({ project, close }) {
               variant="accent"
               padding="g-padding"
               fmw="fmw-580-o"
+              onClick={() => {
+                sendMessage();
+              }}
             />
           </div>
         </div>
@@ -151,14 +164,14 @@ function ViewDetails({ project, close }) {
   );
 }
 
-export function WorkSection() {
+export function WorkSection({ workRef }) {
   const [thumb, setThumb] = useState(null);
   const [activeGall, setActiveGall] = useState(portfolioWorks[0]);
   const [selectView, setSelectView] = useState(null);
   const [clickGall, setClickGall] = useState(null);
 
   return (
-    <section className="work-section">
+    <section className="work-section" ref={workRef}>
       <div className="work-cont">
         <Reveal animation="animate-slide-up" threshold={0.15}>
           <div className="w-info">
@@ -171,6 +184,7 @@ export function WorkSection() {
             </p>
           </div>
         </Reveal>
+
         <Reveal animation="animate-slide-up" threshold={0.1}>
           <div className="w-card-cont">
             <Swiper
@@ -187,7 +201,8 @@ export function WorkSection() {
               {portfolioWorks.map((work) => (
                 <SwiperSlide key={work.name}>
                   <div className="w-card">
-                    <img src={work.image} alt="" />
+                    <img src={work?.image} alt="" />
+
                     <div className="overlay-info">
                       <div className="w-tags-cont">
                         <div className="category">
@@ -224,6 +239,7 @@ export function WorkSection() {
                 icon={<Sparkles />}
                 padding="cv-padding"
                 fmw="fmw-580"
+                onClick={() => sendMessage()}
               />
             </div>
           </div>
@@ -263,45 +279,43 @@ export function WorkSection() {
 
           <div className="gallery">
             {additionalDesigns.map((gall, i) => (
-              <>
-                <Reveal
-                  animation="animate-scale-in"
-                  threshold={0.08}
-                  delay={`${i * 0.1}s`}
-                  key={gall.title}
-                >
-                  <div className="gallery-cont">
-                    <div className="gall-img-cont">
-                      <img
-                        onClick={() => setClickGall(gall)}
-                        src={gall.image}
-                        alt=""
-                      />
-                      <div className="overlay-tag-cate">
-                        <p>{gall.category}</p>
-                      </div>
-                      <div className="overlay-tag-title">
-                        <h2>{gall.title}</h2>
-                      </div>
+              <Reveal
+                animation="animate-scale-in"
+                threshold={0.08}
+                delay={`${i * 0.1}s`}
+                key={gall.title}
+              >
+                <div className="gallery-cont">
+                  <div className="gall-img-cont">
+                    <img
+                      onClick={() => setClickGall(gall)}
+                      src={gall?.image}
+                      alt=""
+                    />
+                    <div className="overlay-tag-cate">
+                      <p>{gall.category}</p>
                     </div>
-                    <div className="gall-des">
-                      <div className="gall-tag">
-                        {gall.tags.slice(0, 2).map((tag, i) => (
-                          <p key={i}>{tag}</p>
-                        ))}
-                      </div>
-                      <p className="gall-parag">{gall.description}</p>
+                    <div className="overlay-tag-title">
+                      <h2>{gall.title}</h2>
                     </div>
                   </div>
-                </Reveal>
-                {clickGall && (
-                  <ViewDetails
-                    project={clickGall}
-                    close={() => setClickGall(null)}
-                  />
-                )}
-              </>
+                  <div className="gall-des">
+                    <div className="gall-tag">
+                      {gall.tags.slice(0, 2).map((tag, i) => (
+                        <p key={i}>{tag}</p>
+                      ))}
+                    </div>
+                    <p className="gall-parag">{gall.description}</p>
+                  </div>
+                </div>
+              </Reveal>
             ))}
+            {clickGall && (
+              <ViewDetails
+                project={clickGall}
+                close={() => setClickGall(null)}
+              />
+            )}
           </div>
         </div>
 
@@ -309,6 +323,7 @@ export function WorkSection() {
           text="Get Started Today"
           variant="accent"
           padding="cg-padding"
+          onClick={() => sendMessage()}
         />
       </div>
     </section>

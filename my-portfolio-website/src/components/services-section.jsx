@@ -1,7 +1,9 @@
 import { Palette, Zap, Star, CheckCircle } from "lucide-react";
+import sendMessage from "../utils/openWhatsapp";
 import { Reveal } from "../hooks/reveal";
 import Button from "./ui/button";
 import "./service-section.css";
+import { useState } from "react";
 
 const CircleCheck = CheckCircle;
 const services = [
@@ -45,9 +47,45 @@ const services = [
     popular: false,
   },
 ];
-export function ServicSection() {
+export function ServicSection({ serviceRef }) {
+  const [status, setStatus] = useState("idle");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setStatus("submitting");
+
+    const formData = new FormData(e.target);
+    formData.append("access_key", "20269b86-ccc0-4afb-8a91-11c6555c41e1");
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setStatus("success");
+
+        e.target.reset();
+
+        setTimeout(() => {
+          setStatus("idle");
+        }, 5000);
+      } else {
+        setStatus("error");
+      }
+    } catch (error) {
+      console.error("Form submission fail :", error);
+      setStatus("error");
+    }
+  };
+
   return (
     <section className="service-section">
+      {/* {console.log(window.innerWidth)} */}
       <div className="service-container">
         <Reveal animation="animate-slide-up" threshold={0.15}>
           <div className="service-info">
@@ -97,6 +135,7 @@ export function ServicSection() {
                         variant="accent"
                         mtop="mtop"
                         padding="g-padding"
+                        onClick={() => sendMessage()}
                       />
                     </div>
                   </div>
@@ -121,6 +160,7 @@ export function ServicSection() {
                       variant="primary"
                       mtop="mtop"
                       padding="g-padding"
+                      onClick={() => sendMessage()}
                     />
                   </div>
                 )}
@@ -130,7 +170,7 @@ export function ServicSection() {
         </div>
 
         <Reveal animation="animate-fade-in" threshold={0.07}>
-          <div className="service-contact-card">
+          <div className="service-contact-card" ref={serviceRef}>
             <div className="service-contact-info">
               <h2>Start Your Project</h2>
               <p>
@@ -138,39 +178,62 @@ export function ServicSection() {
                 create something amazing together.
               </p>
             </div>
-            <form action="" className="service-contact-form">
+            <form onSubmit={handleSubmit} className="service-contact-form">
               <div className="input-name-email">
                 <div>
                   <input
                     type="text"
+                    name="name"
                     placeholder="Your Name"
                     className="input-name"
                     id="name"
+                    required
+                    disabled={status === "submitting"}
                   />
                 </div>
                 <div>
                   <input
                     type="email"
+                    name="email"
                     placeholder="Your Email"
                     className="input-email"
                     id="email"
+                    required
+                    disabled={status === "submitting"}
                   />
                 </div>
               </div>
               <div>
                 <textarea
+                  name="message"
                   placeholder="Tell me about your project..."
                   rows={4}
                   id="text"
+                  required
+                  disabled={status === "submitting"}
                 />
               </div>
               <Button
+                type="submit"
                 text="Get Started"
                 variant="primary"
                 fwidth="f-width"
                 mtop="mtop"
                 padding="g-padding"
+                loadingText="Sending..."
+                loading={status === "submitting"}
               />
+
+              {status === "success" && (
+                <p className="success-msg">
+                  Message sent successfully! I'll get back to you shortly.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="error-msg">
+                  Something went wrong. please try again.
+                </p>
+              )}
             </form>
           </div>
         </Reveal>

@@ -1,4 +1,5 @@
 import { MessageCircle, Mail, ArrowUp, Phone } from "lucide-react";
+import sendMessage from "../utils/openWhatsapp";
 import { Reveal } from "../hooks/reveal";
 import { FiFacebook } from "react-icons/fi";
 import "./contact-section.css";
@@ -33,9 +34,9 @@ const phoneNumbers = [
   { number: "08088310842", display: "080 8831 0842" },
 ];
 
-export function ContactSection() {
+export function ContactSection({ scrollTov, serviceRef, contactRef }) {
   return (
-    <section className="contact-section">
+    <section className="contact-section" ref={contactRef}>
       <div className="contact-cont">
         <Reveal animation="animate-slide-up" threshold={0.08}>
           <div className="contact-info">
@@ -90,12 +91,14 @@ export function ContactSection() {
                 variant="accent"
                 padding="cg-padding"
                 fmw="fmw-580"
+                onClick={() => scrollTov(serviceRef)}
               />
               <Button
                 text="Get Started Now"
                 padding="cg-padding"
                 variant="border"
                 fmw="fmw-580"
+                onClick={() => sendMessage()}
               />
             </div>
           </Reveal>

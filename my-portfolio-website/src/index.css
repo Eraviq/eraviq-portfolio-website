@@ -62,7 +62,7 @@
     --code-bg: #1f2028;
 
     /* --accent: hsl(49, 92%, 46%); */
-    --accent: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%));
+    /* --accent: linear-gradient(135deg, hsl(45 100% 55%), hsl(45 100% 65%)); */
     --accent-bg: rgba(192, 132, 252, 0.15);
     --accent-border: rgba(192, 132, 252, 0.5);
     --social-bg: rgba(47, 48, 58, 0.5);
@@ -120,6 +120,7 @@ p {
   font-size: 20px;
   color: var(--muted-foreground);
 }
+
 span {
   color: var(--accent);
 }
@@ -151,7 +152,7 @@ span {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50 !important;
+  z-index: 100 !important;
   transition: all 0.3s ease-in-out;
 }
 .s-card-cont .swiper-button-prev,
