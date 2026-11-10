@@ -339,6 +339,24 @@
   flex-direction: column;
 }
 
+/* Subtle pulse animation on the inquire button */
+.sidebar-inquire-cta .btn-premium {
+  animation: inquirePulse 2.8s ease-in-out infinite;
+}
+
+.sidebar-inquire-cta .btn-premium:hover {
+  animation: none;
+}
+
+@keyframes inquirePulse {
+  0%, 100% {
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    box-shadow: 0 4px 28px rgba(245, 158, 11, 0.55), 0 0 0 4px rgba(245, 158, 11, 0.1);
+  }
+}
+
 /* Related */
 .related-projects-section {
   padding: 60px 0 120px;

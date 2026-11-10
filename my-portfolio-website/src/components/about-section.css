@@ -1,27 +1,29 @@
 .about-section {
-  width: 100% !important;
+  width: 100%;
   background: #090a0f;
   padding: 100px 24px;
   position: relative;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+  box-sizing: border-box;
 }
 
 .about-story-card {
   max-width: 900px;
+  width: 100%;
   margin: 0 auto 48px auto;
-  padding: 40px;
+  padding: 36px 40px;
   text-align: left;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .story-content h3 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   color: var(--text-main);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .story-content p {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--text-muted);
   margin-bottom: 20px;
@@ -48,30 +50,32 @@
 
 .grid-card-container {
   max-width: 1200px;
-  margin: 0 auto 60px auto;
+  width: 100%;
+  margin: 0 auto 56px auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  align-items: stretch;
 }
 
 .discipline-card {
-  min-height: 240px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 32px 20px;
+  padding: 28px 20px;
+  min-height: 220px;
 }
 
 .discipline-card h3 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 10px;
 }
 
 .discipline-card p {
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -85,9 +89,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   color: var(--accent);
-  transition: transform 0.3s ease, background 0.3s ease;
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+  flex-shrink: 0;
 }
 
 .discipline-card:hover .card-icon-container {
@@ -101,58 +106,117 @@
   height: 24px;
 }
 
-/* Stats */
+/* ——— Stat Counter Row ——— */
 .stat-container {
+  width: 100%;
   max-width: 1000px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  padding: 36px;
+  gap: 0;
   background: rgba(18, 20, 29, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.stat {
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+/* Vertical dividers between stats */
+.stat + .stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .stat h1 {
   color: var(--accent);
-  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
   font-weight: 800;
-  margin: 0 0 6px 0;
+  margin: 0;
   font-family: var(--font-heading);
+  line-height: 1;
 }
 
 .stat p {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   margin: 0;
+}
+
+/* ——— Responsive ——— */
+@media (max-width: 1024px) {
+  .about-section {
+    padding: 80px 24px;
+  }
 }
 
 @media (max-width: 900px) {
   .stat-container {
     grid-template-columns: repeat(2, 1fr);
-    padding: 28px;
   }
-  
+
+  /* Reset left dividers for 2-col */
+  .stat:nth-child(2n+1)::before {
+    display: none;
+  }
+
+  /* Add bottom border between rows */
+  .stat:nth-child(-n+2) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
   .about-story-card {
-    padding: 28px 20px;
+    padding: 28px 24px;
   }
 }
 
 @media (max-width: 600px) {
   .about-section {
-    padding: 70px 16px;
+    padding: 72px 16px;
   }
-  
+
   .grid-card-container {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
   }
 
   .stat-container {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 24px 16px;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: 420px) {
+  .grid-card-container {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .stat-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .about-section {
+    padding: 64px 12px;
+  }
+
+  .stat h1 {
+    font-size: 1.6rem;
+  }
+}
+

@@ -80,6 +80,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
+  /* Prevent horizontal scrollbar at any width */
+  overflow-x: hidden;
 }
 
 body {
@@ -90,6 +92,8 @@ body {
   font-family: var(--font-body);
   overflow-x: hidden;
   min-height: 100vh;
+  /* GPU compositing for smooth scrolling */
+  -webkit-overflow-scrolling: touch;
 }
 
 #root {
@@ -137,8 +141,7 @@ p {
   color: var(--text-muted);
 }
 
-span.accent,
-span {
+span.accent {
   color: var(--accent);
 }
 
@@ -184,92 +187,122 @@ a {
   box-shadow: 0 0 25px var(--accent-glow);
 }
 
-/* Swiper custom styling */
-.s-card-cont,
-.w-card-cont {
-  position: relative !important;
-}
+/* ============================================================
+   GLOBAL SWIPER OVERRIDES
+   Scoped to prevent conflicts with custom navigation buttons
+   ============================================================ */
 
-.s-card-cont .swiper-button-prev,
-.s-card-cont .swiper-button-next,
+/* Work section: built-in Swiper nav inside .w-card-cont */
 .w-card-cont .swiper-button-prev,
 .w-card-cont .swiper-button-next {
   width: 44px !important;
   height: 44px !important;
-  position: absolute !important;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
-  background: rgba(18, 20, 29, 0.85);
+  background: rgba(9, 10, 15, 0.85) !important;
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 50 !important;
   color: var(--text-main) !important;
-  transition: all 0.25s ease;
-}
-
-.s-card-cont .swiper-button-prev::after,
-.s-card-cont .swiper-button-next::after,
-.w-card-cont .swiper-button-prev::after,
-.w-card-cont .swiper-button-next::after {
-  font-size: 16px !important;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.s-card-cont .swiper-button-prev:hover,
-.s-card-cont .swiper-button-next:hover,
-.w-card-cont .swiper-button-prev:hover,
-.w-card-cont .swiper-button-next:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 20px var(--accent-glow);
-}
-
-.s-card-cont .swiper-button-prev:hover::after,
-.s-card-cont .swiper-button-next:hover::after,
-.w-card-cont .swiper-button-prev:hover::after,
-.w-card-cont .swiper-button-next:hover::after {
-  color: #000;
-}
-
-.s-card-cont .swiper-button-prev {
-  left: 36% !important;
-  top: 94% !important;
-  transform: translateX(-50%);
-}
-
-.s-card-cont .swiper-button-next {
-  right: 36% !important;
-  top: 94% !important;
-  transform: translateX(50%);
-}
-
-@media (max-width: 768px) {
-  .s-card-cont .swiper-button-prev {
-    left: 28% !important;
-  }
-  .s-card-cont .swiper-button-next {
-    right: 28% !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .s-card-cont .swiper-button-prev {
-    left: 20% !important;
-  }
-  .s-card-cont .swiper-button-next {
-    right: 20% !important;
-  }
-}
-
-.w-card-cont .swiper-button-next {
-  right: 2% !important;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
 }
 
 .w-card-cont .swiper-button-prev {
-  left: 2% !important;
+  left: 16px !important;
+}
+
+.w-card-cont .swiper-button-next {
+  right: 16px !important;
+  left: auto !important;
+}
+
+.w-card-cont .swiper-button-prev::after,
+.w-card-cont .swiper-button-next::after {
+  font-size: 14px !important;
+  font-weight: 800;
+  color: var(--text-main) !important;
+}
+
+.w-card-cont .swiper-button-prev:hover,
+.w-card-cont .swiper-button-next:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4) !important;
+}
+
+.w-card-cont .swiper-button-prev:hover::after,
+.w-card-cont .swiper-button-next:hover::after {
+  color: #0b0c10 !important;
+}
+
+/* Success/Testimonial section: .s-card-cont */
+.s-card-cont .swiper-button-prev,
+.s-card-cont .swiper-button-next {
+  width: 40px !important;
+  height: 40px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 50%;
+  background: rgba(18, 20, 29, 0.85) !important;
+  backdrop-filter: blur(8px);
+  z-index: 50 !important;
+  color: var(--text-main) !important;
+  transition: background 0.25s ease, border-color 0.25s ease;
+  top: auto !important;
+  bottom: 0 !important;
+  transform: none !important;
+}
+
+.s-card-cont .swiper-button-prev {
+  left: calc(50% - 56px) !important;
+}
+
+.s-card-cont .swiper-button-next {
+  right: calc(50% - 56px) !important;
+  left: auto !important;
+}
+
+.s-card-cont .swiper-button-prev::after,
+.s-card-cont .swiper-button-next::after {
+  font-size: 12px !important;
+  font-weight: 800;
+  color: var(--text-main) !important;
+}
+
+.s-card-cont .swiper-button-prev:hover,
+.s-card-cont .swiper-button-next:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+.s-card-cont .swiper-button-prev:hover::after,
+.s-card-cont .swiper-button-next:hover::after {
+  color: #0b0c10 !important;
+}
+
+/* Pagination dots — compact */
+.swiper-pagination-bullet {
+  width: 6px !important;
+  height: 6px !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  opacity: 1 !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+.swiper-pagination-bullet-active {
+  background: var(--accent) !important;
+  transform: scale(1.4) !important;
+}
+
+/* Responsive: hide nav arrows on very small screens */
+@media (max-width: 480px) {
+  .s-card-cont .swiper-button-prev,
+  .s-card-cont .swiper-button-next {
+    display: none !important;
+  }
 }
 
 /* Base keyframe animations */

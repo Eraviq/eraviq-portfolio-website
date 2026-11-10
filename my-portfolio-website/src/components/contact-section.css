@@ -4,6 +4,7 @@
   padding: 100px 24px;
   position: relative;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+  box-sizing: border-box;
 }
 
 .contact-cont {
@@ -13,7 +14,7 @@
 
 .contact-main-grid {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: 1fr 1.3fr;
   gap: 48px;
   align-items: start;
 }
@@ -21,18 +22,19 @@
 .contact-info-panel {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
   text-align: left;
 }
 
 .panel-narrative h3 {
-  font-size: 1.8rem;
+  font-size: clamp(1.4rem, 2.5vw, 1.8rem);
   color: var(--text-main);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  line-height: 1.2;
 }
 
 .panel-narrative p {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.65;
   color: var(--text-muted);
 }
@@ -40,20 +42,20 @@
 .contact-methods-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .method-card {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 20px 24px;
+  gap: 16px;
+  padding: 18px 20px;
   border-radius: 14px;
 }
 
 .method-icon-box {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.25);
@@ -68,10 +70,11 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .method-label {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-subtle);
@@ -80,7 +83,7 @@
 
 .method-value,
 .method-value-btn {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--text-main);
   text-decoration: none;
@@ -93,6 +96,11 @@
   cursor: pointer;
   font-family: inherit;
   transition: color 0.2s ease;
+  /* Prevent overflow on small screens */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .method-value:hover,
@@ -101,15 +109,15 @@
 }
 
 .studio-direct-lines {
-  padding: 24px;
+  padding: 20px 24px;
   border-radius: 14px;
 }
 
 .studio-direct-lines h4 {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-main);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -125,7 +133,7 @@
   align-items: center;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -134,19 +142,39 @@
   color: var(--accent);
 }
 
+/* ——— Responsive ——— */
+@media (max-width: 1024px) {
+  .contact-section {
+    padding: 80px 24px;
+  }
+}
+
 @media (max-width: 900px) {
   .contact-main-grid {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 32px;
   }
 }
 
 @media (max-width: 600px) {
   .contact-section {
-    padding: 70px 16px;
+    padding: 72px 16px;
   }
 
   .method-card {
-    padding: 16px;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .method-value,
+  .method-value-btn {
+    font-size: 0.9rem;
   }
 }
+
+@media (max-width: 360px) {
+  .contact-section {
+    padding: 60px 12px;
+  }
+}
+

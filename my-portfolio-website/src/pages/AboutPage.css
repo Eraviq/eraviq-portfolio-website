@@ -236,11 +236,38 @@
   }
 
   .director-img-wrap {
-    height: 400px;
+    height: 380px;
   }
 
   .narrative-metrics-row {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+  }
+
+  .cta-action-btns {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .cta-action-btns a,
+  .cta-action-btns button {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding: 0 16px;
+  }
+
+  .cta-card {
+    padding: 48px 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .director-img-wrap {
+    height: 300px;
   }
 }
