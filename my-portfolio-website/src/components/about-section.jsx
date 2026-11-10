@@ -1,107 +1,115 @@
-// import { useEffect, useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import { Reveal } from "../hooks/reveal";
-import { Palette, Code, Camera, Award } from "lucide-react";
+import { Palette, Code, Layers, Sparkles, Film, ArrowUpRight } from "lucide-react";
+import SectionHeader from "./ui/SectionHeader";
+import { studioMetrics } from "../data/testimonialsData";
 import "./about-section.css";
 
-const skills = [
+const disciplines = [
   {
     icon: Palette,
+    title: "Brand Identity",
+    description:
+      "Sculpting iconic logo systems, typography, color architecture, and brand standards that command market respect.",
+  },
+  {
+    icon: Layers,
     title: "Graphic Design",
     description:
-      "Creating compelling visual identities, logos, and brand materials that resonate with your audience.",
+      "High-impact marketing collateral, packaging design, editorial layouts, and outdoor brand presence.",
   },
   {
     icon: Code,
-    title: "Web Design",
+    title: "Web Development",
     description:
-      "Designing modern, responsive websites that combine aesthetics with user experience.",
+      "Modern React platforms with smooth GSAP animations, optimized performance, and responsive architecture.",
   },
   {
-    icon: Camera,
-    title: "Photography",
+    icon: Film,
+    title: "Video Editing",
     description:
-      "Capturing moments and creating visual stories that complement design projects.",
+      "Cinematic commercials, promotional cutdowns, pristine color grading, and broadcast sound design.",
   },
   {
-    icon: Award,
-    title: "Brand Strategy",
+    icon: Sparkles,
+    title: "Motion Graphics",
     description:
-      "Developing comprehensive brand strategies that position your business for success.",
+      "Captivating kinetic typography, animated brand reveals, explainer graphics, and broadcast templates.",
   },
 ];
 
-export function AboutSession({ aboutRef }) {
+export function AboutSection({ aboutRef }) {
   return (
-    <section className="about-section" ref={aboutRef}>
+    <section className="about-section" ref={aboutRef} aria-label="About ERAVIQ Studio">
       <Reveal animation="animate-slide-up" threshold={0.15}>
-        <div
-          // ref={refE}
-          className={`about-h-content `}
-        >
-          <h1>
-            About <span>ME</span>
-          </h1>
-          <p>
-            With a passion for visual storytelling and years of experience in
-            the design industry, I specialize in creating impactful designs that
-            drive results. From concept to completion, I work closely with
-            clients to bring their vision to life through innovative and
-            professional design solutions.
-          </p>
+        <SectionHeader
+          badge="OUR PHILOSOPHY"
+          titlePrefix="About"
+          titleAccent="ERAVIQ"
+          titleSuffix="Studio"
+          description="We are a multidisciplinary creative studio driven by the belief that design should be purposeful, distinctive, and built to stand the test of time."
+        />
+      </Reveal>
+
+      {/* Studio Narrative */}
+      <Reveal animation="animate-fade-in" threshold={0.1}>
+        <div className="about-story-card card-blur">
+          <div className="story-content">
+            <h3>Crafting Distinction Since 2021</h3>
+            <p>
+              Led by Creative Director Clement Timothy, <strong>ERAVIQ</strong> unites artistic
+              audacity with technical excellence. We operate as agile creative partners for forward-thinking
+              founders, fast-scaling startups, and modern businesses who understand that strong visual culture
+              is a primary competitive advantage.
+            </p>
+            <div className="story-cta-row">
+              <Link to="/about" className="link-story-more">
+                <span>Read Full Studio Story</span>
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
+          </div>
         </div>
       </Reveal>
 
-      <div
-        // ref={refE}
-        className={`grid-card-container `}
-      >
-        {skills.map((skill, i) => {
-          const Icon = skill?.icon;
+      {/* Studio Disciplines */}
+      <div className="grid-card-container">
+        {disciplines.map((item, i) => {
+          const Icon = item.icon;
           return (
             <Reveal
               animation="animate-scale-in"
               threshold={0.08}
-              delay={`${i * 0.1}s`}
-              key={i}
+              delay={`${i * 0.08}s`}
+              key={item.title}
             >
-              <div className={`card card-blur`}>
-                <div className="card-icon-container ">
-                  {Icon && <Icon className="card-icon" />}
+              <div className="card card-blur discipline-card">
+                <div className="card-icon-container">
+                  {Icon && <Icon className="card-icon" size={24} />}
                 </div>
-                <h2>{skill?.title ?? "No Title"}</h2>
-                <p>{skill?.description ?? "No description available."}</p>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
               </div>
             </Reveal>
           );
         })}
       </div>
 
+      {/* Metrics Banner */}
       <Reveal animation="animate-fade-in" threshold={0.07}>
-        <div
-          // ref={refE}
-          className={`stat-container `}
-        >
-          <div className="stat">
-            <h1>50+</h1>
-            <p>Projects Completed</p>
-          </div>
-
-          <div className="stat">
-            <h1>30+</h1>
-            <p>Happy Clients</p>
-          </div>
-
-          <div className="stat">
-            <h1>5+</h1>
-            <p>Years Experience</p>
-          </div>
-
-          <div className="stat">
-            <h1>100%</h1>
-            <p>Satisfaction Rate</p>
-          </div>
+        <div className="stat-container">
+          {studioMetrics.map((item, idx) => (
+            <div className="stat" key={idx}>
+              <h1>{item.metric}</h1>
+              <p>{item.label}</p>
+            </div>
+          ))}
         </div>
       </Reveal>
     </section>
   );
 }
+
+// Retain legacy naming export for backwards compatibility
+export const AboutSession = AboutSection;
+export default AboutSection;

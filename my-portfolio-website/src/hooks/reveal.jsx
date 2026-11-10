@@ -5,38 +5,44 @@ export function Reveal({
   animation = "animate-fade-in",
   threshold = 0.1,
   delay = "0.1s",
-  anyClass,
+  anyClass = "",
+  className = "",
 }) {
   const [isVisible, setIsVisible] = useState(false);
   const refE = useRef(null);
-  // console.log(threshold);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          // console.log("IS VISIBLE?" + isVisible);
-          // console.log("IS INTERSECTING " + entry.isIntersecting);
+          observer.unobserve(entry.target);
         }
       },
-      { threshold, rootMargin: "0px 0px -100px 0px" },
+      { threshold, rootMargin: "0px 0px -50px 0px" }
     );
 
     if (refE.current) {
       observer.observe(refE.current);
     }
-    // console.log(refE.current);
 
     return () => observer.disconnect();
-  }, []);
+  }, [threshold]);
+
+  const combinedClass = `${isVisible ? animation : "opacity-0"} ${anyClass} ${className}`.trim();
+
   return (
     <div
       ref={refE}
-      className={`${isVisible ? animation : ""} ${anyClass}`}
-      style={{ animationDelay: isVisible ? `${delay}` : "" }}
+      className={combinedClass}
+      style={{
+        animationDelay: isVisible ? delay : "0s",
+        animationFillMode: "forwards",
+      }}
     >
       {children}
     </div>
   );
 }
+
+export default Reveal;

@@ -10,81 +10,64 @@ export default function HeroImageGallery() {
   const containerRef = useRef(null);
 
   useEffect(() => {
-    const container = containerRef.current;
+    const ctx = gsap.context(() => {
+      const container = containerRef.current;
+      if (!container) return;
 
-    if (!container) return;
+      const slides = gsap.utils.toArray(container.querySelectorAll("img"));
+      if (!slides.length) return;
 
-    const el = container.querySelectorAll("img");
+      gsap.set(slides, {
+        opacity: 0,
+        filter: "blur(5px)",
+        scale: 1.05,
+      });
 
-    const slides = gsap.utils.toArray(el);
+      gsap.set(slides[0], {
+        opacity: 1,
+        filter: "blur(0px)",
+        scale: 1,
+      });
 
-    if (!slides.length) return;
-
-    gsap.set(slides, {
-      opacity: 0,
-      filter: "blur(5px)",
-      scale: 1.08,
-    });
-
-    gsap.set(slides[0], {
-      opacity: 1,
-      filter: "blur(0px)",
-      scale: 1,
-    });
-
-    const imageTl = gsap.timeline({
-      repeat: -1,
-
-      defaults: {
-        ease: "power2.inOut",
-      },
-    });
-
-    slides.forEach((img, i) => {
-      const next = slides[(i + 1) % slides.length];
-      // console.log("current:", i, "next:", (i + 1) % slides.length);
-      imageTl.to(
-        {},
-        {
-          duration: 0.9,
+      const imageTl = gsap.timeline({
+        repeat: -1,
+        defaults: {
+          ease: "power2.inOut",
         },
-      );
+      });
 
-      // fade current image out
-      imageTl.to(
-        img,
-        {
-          opacity: 0,
-        },
-        ">",
-      );
+      slides.forEach((img, i) => {
+        const next = slides[(i + 1) % slides.length];
 
-      // fade next image in
-      imageTl.to(
-        next,
+        imageTl.to({}, { duration: 2.2 });
+        imageTl.to(img, { opacity: 0, duration: 1 }, ">");
+        imageTl.to(
+          next,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 1.2,
+            filter: "blur(0px)",
+          },
+          "<"
+        );
+      });
+    }, containerRef);
 
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 1.5,
-          filter: "blur(0px)",
-        },
-
-        "<",
-      );
-    });
-
-    return () => {
-      imageTl.kill();
-    };
+    return () => ctx.revert();
   }, []);
 
   const images = [galleryimage1, galleryimage2, galleryimage3];
 
   return (
-    <div ref={containerRef} className="image-gallery-container">
+    <div ref={containerRef} className="image-gallery-container" aria-label="ERAVIQ Studio Work Preview">
       {images.map((img, i) => (
-        <img key={i} src={img} loading={i === 0 ? "eager" : "lazy"} />
+        <img
+          key={i}
+          src={img}
+          alt={`ERAVIQ Studio Showcase ${i + 1}`}
+          loading={i === 0 ? "eager" : "lazy"}
+        />
       ))}
     </div>
   );

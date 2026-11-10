@@ -1,58 +1,68 @@
-import { ChevronDown } from "lucide-react";
-import sendMessage from "../utils/openWhatsapp";
+import { ChevronDown, ArrowUpRight, Sparkles } from "lucide-react";
 import HeroImageGallery from "./ui/hero-image-gallery";
 import Button from "./ui/button";
+import directorImg from "../assets/images/my-portfolio-image1.png";
+import { studioConfig } from "../data/studioData";
 import "./hero-section.css";
 
-export function HeroSection({ scrollTov, aboutRef, workRef, contactRef }) {
-  const DropDown = ChevronDown;
-
+export function HeroSection({ onScrollClick }) {
   return (
-    <section className="hero-section">
-      <div className="right-animation-float"></div>
-      <div className="left-animation-float"></div>
+    <section className="hero-section" aria-label="ERAVIQ Studio Hero">
+      <div className="right-animation-float" aria-hidden="true" />
+      <div className="left-animation-float" aria-hidden="true" />
 
       <div className="hero-container">
+        {/* Left Column: Creative Director Showcase */}
         <div className="image-wrapper">
           <div className="image-container animate-slide-up">
             <img
-              src="src/assets/images/my-portfolio-image1.png"
-              alt="My-portfolio-image"
+              src={directorImg}
+              alt={`${studioConfig.founder} — ${studioConfig.founderRole}`}
+              loading="eager"
             />
             <div className="image-name">
-              <h3>Clement Timothy</h3>
-              <p>Creative Director</p>
+              <h3>{studioConfig.founder}</h3>
+              <p>{studioConfig.founderRole}</p>
             </div>
           </div>
         </div>
 
+        {/* Right Column: Hero Headline & Direct CTAs */}
         <div className="right-hero-info animate-fade-in">
           <div className="right-hero-info-text">
-            <h1>
-              Hi,I'm <span className="h1-accent">Clement</span>
+            <div className="hero-studio-badge">
+              <Sparkles size={14} className="badge-icon" />
+              <span>Independent Creative Studio</span>
+            </div>
+
+            <h1 className="hero-main-title">
+              Shaping iconic brands through <span className="h1-accent">vision</span> & motion.
             </h1>
+
             <span className="prof-subheading-text">
-              Professional Graphic Designer
+              Brand Identity • Web Development • Motion Graphics
             </span>
-            <p>
-              from <span>Dominion Tech Studio</span>. I transform your brand
-              vision into stunning visual experiences that captivate and
-              convert.
+
+            <p className="hero-description">
+              Welcome to <span>{studioConfig.name}</span>. We partner with ambitious leaders and
+              disruptive brands to engineer captivating identities, high-performance web experiences,
+              and cinematic video storytelling.
             </p>
+
             <div className="btn-flex">
               <Button
-                text="Explore My Work"
-                variant="primary"
-                padding="g-padding"
-                fmw="fmw"
-                onClick={() => scrollTov(workRef)}
+                to="/projects"
+                text="Explore Portfolio"
+                variant="accent"
+                size="lg"
+                icon={<ArrowUpRight size={18} />}
+                iconPosition="right"
               />
               <Button
-                text="Get In Touch"
-                variant="accent"
-                padding="g-padding"
-                fmw="fmw"
-                onClick={() => scrollTov(contactRef)}
+                to="/contact"
+                text="Start a Project"
+                variant="outline"
+                size="lg"
               />
             </div>
           </div>
@@ -60,11 +70,20 @@ export function HeroSection({ scrollTov, aboutRef, workRef, contactRef }) {
           <HeroImageGallery />
         </div>
       </div>
-      <div className="dropdown-cont">
-        <button className="bounce-btn" onClick={() => scrollTov(aboutRef)}>
-          {DropDown && <DropDown className="drop-down" />}
-        </button>
-      </div>
+
+      {onScrollClick && (
+        <div className="dropdown-cont">
+          <button
+            className="bounce-btn"
+            onClick={onScrollClick}
+            aria-label="Scroll to discover studio"
+          >
+            <ChevronDown className="drop-down" size={24} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
+
+export default HeroSection;

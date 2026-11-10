@@ -1,39 +1,93 @@
-import { SpaceIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 import "./button.css";
 
 const Button = ({
   text,
+  children,
   onClick,
   type = "button",
-  variant = "",
+  variant = "primary", // primary | accent | outline | ghost
+  size = "md", // sm | md | lg
   disabled = false,
-  fwidth = "",
-  fmw = "",
-  mtop = "",
-  icon,
-  padding = "",
-  blink = false,
   loading = false,
-  loadingText,
+  loadingText = "Loading...",
+  icon,
+  iconPosition = "left",
+  to,
+  href,
+  className = "",
+  target,
+  rel,
+  ariaLabel,
+  ...rest
 }) => {
-  return (
-    <button
-      className={`btn ${variant} ${mtop} ${fwidth} ${padding}  ${blink ? "blink-btn" : ""} ${fmw}`}
-      onClick={onClick}
-      type={type}
-      disabled={loading}
-    >
+  const content = (
+    <>
       {loading ? (
         <>
-          <span className="spinner"></span>
-          {loadingText}
+          <span className="btn-spinner" aria-hidden="true" />
+          <span>{loadingText}</span>
         </>
       ) : (
         <>
-          {icon && <div className="eye-icon">{icon}</div>}
-          <div>{text} </div>
+          {icon && iconPosition === "left" && (
+            <span className="btn-icon-wrap" aria-hidden="true">
+              {icon}
+            </span>
+          )}
+          <span className="btn-text">{children || text}</span>
+          {icon && iconPosition === "right" && (
+            <span className="btn-icon-wrap" aria-hidden="true">
+              {icon}
+            </span>
+          )}
         </>
       )}
+    </>
+  );
+
+  const combinedClasses = `btn-premium btn-${variant} btn-${size} ${className} ${
+    loading ? "is-loading" : ""
+  }`;
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className={combinedClasses}
+        aria-label={ariaLabel || text}
+        {...rest}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        className={combinedClasses}
+        target={target || "_blank"}
+        rel={rel || "noopener noreferrer"}
+        aria-label={ariaLabel || text}
+        {...rest}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      type={type}
+      className={combinedClasses}
+      onClick={onClick}
+      disabled={disabled || loading}
+      aria-label={ariaLabel || text}
+      {...rest}
+    >
+      {content}
     </button>
   );
 };

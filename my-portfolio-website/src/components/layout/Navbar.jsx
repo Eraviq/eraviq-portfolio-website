@@ -1,0 +1,116 @@
+import { useState, useEffect } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import logoImg from "../../assets/images/Logo.png";
+import { studioConfig } from "../../data/studioData";
+import "./Navbar.css";
+
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 30);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Lock body scroll when mobile menu open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
+  return (
+    <header className={`navbar-header ${isScrolled ? "scrolled" : ""}`}>
+      <div className="navbar-container">
+        {/* Brand Logo */}
+        <Link to="/" className="navbar-brand" aria-label="ERAVIQ Home">
+          <img src={logoImg} alt="ERAVIQ" className="navbar-logo-img" />
+          {/* <span className="navbar-brand-name">ERAVIQ</span> */}
+          <span className="navbar-brand-badge">STUDIO</span>
+        </Link>
+
+        {/* Desktop Navigation Links */}
+        <nav className="navbar-desktop-nav" aria-label="Main Navigation">
+          <ul className="navbar-links">
+            {studioConfig.navLinks.map((item) => (
+              <li key={item.path}>
+                <NavLink
+                  to={item.path}
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Action Button */}
+        <div className="navbar-action">
+          <Link to="/contact" className="navbar-cta-btn">
+            <span>Start a Project</span>
+            <ArrowUpRight size={16} className="btn-icon" />
+          </Link>
+
+          {/* Mobile Menu Hamburger */}
+          <button
+            className="navbar-mobile-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      <div
+        className={`navbar-mobile-drawer ${mobileMenuOpen ? "open" : ""}`}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="mobile-drawer-content">
+          <ul className="mobile-drawer-links">
+            {studioConfig.navLinks.map((item) => (
+              <li key={item.path}>
+                <NavLink
+                  to={item.path}
+                  className={({ isActive }) =>
+                    `mobile-link ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mobile-drawer-footer">
+            <Link
+              to="/contact"
+              className="mobile-drawer-cta"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span>Start a Project</span>
+              <ArrowUpRight size={18} />
+            </Link>
+            <p className="mobile-studio-tagline">{studioConfig.tagline}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

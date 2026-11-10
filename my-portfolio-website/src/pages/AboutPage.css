@@ -1,0 +1,246 @@
+.about-page-root {
+  padding-top: 100px;
+  background: var(--bg-main);
+  min-height: 100vh;
+}
+
+.page-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.about-page-hero {
+  padding: 60px 0 40px;
+  text-align: center;
+}
+
+/* Narrative Grid */
+.narrative-section {
+  padding: 60px 0 100px;
+}
+
+.narrative-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.director-image-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  max-width: 460px;
+  margin: 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.director-img-wrap {
+  width: 100%;
+  height: 520px;
+  overflow: hidden;
+  background: #11131c;
+}
+
+.director-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 0.6s ease;
+}
+
+.director-image-card:hover .director-img-wrap img {
+  transform: scale(1.03);
+}
+
+.director-info-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 24px;
+  background: linear-gradient(to top, rgba(9, 10, 15, 0.95), transparent);
+  text-align: left;
+}
+
+.director-info-overlay h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.director-info-overlay p {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.narrative-text-wrap {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.narrative-subtitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.narrative-text-wrap h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--text-main);
+}
+
+.lead-para {
+  font-size: 1.15rem;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.narrative-text-wrap p {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.narrative-text-wrap strong {
+  color: var(--accent);
+}
+
+.narrative-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.narrative-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.narrative-stat .num {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: var(--font-heading);
+}
+
+.narrative-stat .lbl {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+
+/* Principles */
+.principles-section {
+  padding: 80px 0 100px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.principle-card {
+  padding: 36px 28px;
+  text-align: left;
+  border-radius: 18px;
+}
+
+.principle-icon-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+
+.principle-card h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.principle-card p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* CTA */
+.about-cta-section {
+  padding: 60px 0 120px;
+}
+
+.cta-card {
+  padding: 64px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12), rgba(18, 20, 29, 0.8) 70%);
+}
+
+.cta-card h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+}
+
+.cta-card p {
+  font-size: 1.1rem;
+  max-width: 560px;
+}
+
+.cta-action-btns {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .narrative-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .narrative-metrics-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .about-page-root {
+    padding-top: 80px;
+  }
+
+  .director-img-wrap {
+    height: 400px;
+  }
+
+  .narrative-metrics-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
