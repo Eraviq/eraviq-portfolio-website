@@ -12,6 +12,16 @@ import gallery1 from "../assets/images/gallery-image1.png";
 import gallery2 from "../assets/images/gallery-image2.png";
 import gallery3 from "../assets/images/gallery-image3.png";
 
+const createShowcaseImages = (images) =>
+  [...new Set(images)].map((image, index) => ({
+    id: `supporting-${index + 1}`,
+    type: "supporting",
+    mediaType: "image",
+    image,
+    label: `Supporting view ${String(index + 1).padStart(2, "0")}`,
+    alt: `Supporting project visual ${index + 1}`,
+  }));
+
 export const projects = [
   {
     id: 1,
@@ -24,6 +34,9 @@ export const projects = [
     timeline: "4 Weeks",
     image: work1,
     gallery: [work1, gallery1, gallery2],
+    mainImage: work1,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery1, gallery2]),
     description:
       "A forward-looking event identity and collateral design system for a premier international technology conference.",
     challenge:
@@ -54,6 +67,9 @@ export const projects = [
     timeline: "6 Weeks",
     image: work2,
     gallery: [work2, gallery2, gallery3],
+    mainImage: work2,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery2, gallery3]),
     description:
       "Modern digital banking platform branding and interactive high-performance marketing web experience.",
     challenge:
@@ -83,6 +99,9 @@ export const projects = [
     timeline: "3 Weeks",
     image: work3,
     gallery: [work3, gallery1, gallery3],
+    mainImage: work3,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery1, gallery3]),
     description:
       "Heartwarming traditional culinary branding, tactile packaging systems, and mouth-watering social promotion.",
     challenge:
@@ -112,6 +131,9 @@ export const projects = [
     timeline: "4 Weeks",
     image: work4,
     gallery: [work4, gallery2, gallery1],
+    mainImage: work4,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery2, gallery1]),
     description:
       "Prestige cosmetic line branding characterized by subtle gold foiling, minimalist typography, and bespoke bottles.",
     challenge:
@@ -141,6 +163,9 @@ export const projects = [
     timeline: "2 Weeks",
     image: work5,
     gallery: [work5, gallery3, gallery2],
+    mainImage: work5,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery3, gallery2]),
     description:
       "Comprehensive editorial dining menu design with intuitive culinary categorization and immaculate layout hierarchy.",
     challenge:
@@ -170,6 +195,9 @@ export const projects = [
     timeline: "3 Weeks",
     image: work6,
     gallery: [work6, gallery1, gallery2],
+    mainImage: work6,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery1, gallery2]),
     description:
       "Captivating brand reveal stingers and 2D/3D kinetic typography sequences for architectural lighting products.",
     challenge:
@@ -199,6 +227,9 @@ export const projects = [
     timeline: "3 Weeks",
     image: work7,
     gallery: [work7, gallery2, gallery3],
+    mainImage: work7,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery2, gallery3]),
     description:
       "Fast-paced cinematic editorial, precision color grading, and sound design for next-generation electric vehicle launch.",
     challenge:
@@ -228,6 +259,9 @@ export const projects = [
     timeline: "5 Weeks",
     image: work8,
     gallery: [work8, gallery1, gallery3],
+    mainImage: work8,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery1, gallery3]),
     description:
       "Interactive solar energy estimation platform and responsive client dashboard engineered for optimal conversion.",
     challenge:
@@ -257,6 +291,9 @@ export const projects = [
     timeline: "3 Weeks",
     image: work9,
     gallery: [work9, gallery2, gallery1],
+    mainImage: work9,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery2, gallery1]),
     description:
       "Edgy typography-driven streetwear visual identity, garment tags, lookbook layout, and e-commerce aesthetic.",
     challenge:
@@ -286,6 +323,9 @@ export const projects = [
     timeline: "4 Weeks",
     image: work10,
     gallery: [work10, gallery3, gallery1],
+    mainImage: work10,
+    mainMediaType: "image",
+    showcaseImages: createShowcaseImages([gallery3, gallery1]),
     description:
       "Broadcast graphics toolkit featuring animated lower-thirds, bumper transitions, split-screens, and title sequences.",
     challenge:

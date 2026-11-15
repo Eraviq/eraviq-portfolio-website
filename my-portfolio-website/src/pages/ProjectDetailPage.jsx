@@ -13,6 +13,7 @@ import {
 import { FiGithub } from "react-icons/fi";
 import Button from "../components/ui/button";
 import ProjectCard from "../components/ui/ProjectCard";
+import CaseStudyShowcase from "../components/ui/CaseStudyShowcase";
 import sendWhatsAppMessage from "../utils/whatsapp";
 import { projects } from "../data/projectsData";
 import "./ProjectDetailPage.css";
@@ -88,17 +89,10 @@ export default function ProjectDetailPage() {
         </div>
       </section>
 
-      {/* Main Cover Image */}
+      {/* Adaptive case study media showcase */}
       <section className="detail-cover-section">
         <div className="page-container">
-          <div className="cover-image-frame card-blur">
-            <img
-              src={project.image}
-              alt={project.title}
-              className="detail-main-cover-img"
-              loading="eager"
-            />
-          </div>
+          <CaseStudyShowcase project={project} />
         </div>
       </section>
 
@@ -119,23 +113,6 @@ export default function ProjectDetailPage() {
               <p>{project.solution}</p>
             </div>
 
-            {/* Gallery Showcase */}
-            {project.gallery && project.gallery.length > 0 && (
-              <div className="project-gallery-section">
-                <h2>Project Visual Assets & Artifacts</h2>
-                <div className="project-gallery-grid">
-                  {project.gallery.map((imgSrc, idx) => (
-                    <div key={idx} className="gallery-item-card card-blur">
-                      <img
-                        src={imgSrc}
-                        alt={`${project.title} Artifact ${idx + 1}`}
-                        loading="lazy"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Right Column: Sticky Deliverables, Tech Stack & Action Links */}
