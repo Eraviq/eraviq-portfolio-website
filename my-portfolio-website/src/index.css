@@ -96,6 +96,13 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+.page-container {
+  width: 100%;
+  max-width: 1288px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
 #root {
   width: 100%;
   min-height: 100vh;
@@ -191,53 +198,6 @@ a {
    GLOBAL SWIPER OVERRIDES
    Scoped to prevent conflicts with custom navigation buttons
    ============================================================ */
-
-/* Work section: built-in Swiper nav inside .w-card-cont */
-.w-card-cont .swiper-button-prev,
-.w-card-cont .swiper-button-next {
-  width: 44px !important;
-  height: 44px !important;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  background: rgba(9, 10, 15, 0.85) !important;
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50 !important;
-  color: var(--text-main) !important;
-  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-}
-
-.w-card-cont .swiper-button-prev {
-  left: 16px !important;
-}
-
-.w-card-cont .swiper-button-next {
-  right: 16px !important;
-  left: auto !important;
-}
-
-.w-card-cont .swiper-button-prev::after,
-.w-card-cont .swiper-button-next::after {
-  font-size: 14px !important;
-  font-weight: 800;
-  color: var(--text-main) !important;
-}
-
-.w-card-cont .swiper-button-prev:hover,
-.w-card-cont .swiper-button-next:hover {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4) !important;
-}
-
-.w-card-cont .swiper-button-prev:hover::after,
-.w-card-cont .swiper-button-next:hover::after {
-  color: #0b0c10 !important;
-}
 
 /* Success/Testimonial section: .s-card-cont */
 .s-card-cont .swiper-button-prev,
@@ -377,4 +337,16 @@ a {
 
 .animate-scale-in {
   animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-container {
+    padding-inline: 12px;
+  }
 }

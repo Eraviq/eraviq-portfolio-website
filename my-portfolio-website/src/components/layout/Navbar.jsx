@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import logoImg from "../../assets/images/Logo.png";
@@ -8,6 +8,7 @@ import "./Navbar.css";
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuToggleRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,6 +29,25 @@ export default function Navbar() {
       document.body.style.overflow = "";
     };
   }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        mobileMenuToggleRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    mobileMenuToggleRef.current?.focus();
+  };
 
   return (
     <header className={`navbar-header ${isScrolled ? "scrolled" : ""}`}>
@@ -66,6 +86,7 @@ export default function Navbar() {
 
           {/* Mobile Menu Hamburger */}
           <button
+            ref={mobileMenuToggleRef}
             className="navbar-mobile-toggle"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -80,6 +101,7 @@ export default function Navbar() {
       <div
         className={`navbar-mobile-drawer ${mobileMenuOpen ? "open" : ""}`}
         aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
       >
         <div className="mobile-drawer-content">
           <ul className="mobile-drawer-links">
@@ -90,7 +112,7 @@ export default function Navbar() {
                   className={({ isActive }) =>
                     `mobile-link ${isActive ? "active" : ""}`
                   }
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={closeMobileMenu}
                 >
                   {item.label}
                 </NavLink>
@@ -102,7 +124,7 @@ export default function Navbar() {
             <Link
               to="/contact"
               className="mobile-drawer-cta"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeMobileMenu}
             >
               <span>Start a Project</span>
               <ArrowUpRight size={18} />

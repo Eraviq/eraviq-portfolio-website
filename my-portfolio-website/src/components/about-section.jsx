@@ -100,7 +100,7 @@ export function AboutSection({ aboutRef }) {
         <div className="stat-container">
           {studioMetrics.map((item, idx) => (
             <div className="stat" key={idx}>
-              <h1>{item.metric}</h1>
+              <span className="stat-number">{item.metric}</span>
               <p>{item.label}</p>
             </div>
           ))}

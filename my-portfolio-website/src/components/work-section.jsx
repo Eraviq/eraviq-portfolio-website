@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Thumbs, Autoplay } from "swiper/modules";
-import { Eye, ArrowUpRight, Sparkles } from "lucide-react";
+import { Thumbs, Autoplay } from "swiper/modules";
+import { ChevronLeft, ChevronRight, Eye, ArrowUpRight, Sparkles } from "lucide-react";
 import "swiper/css";
-import "swiper/css/navigation";
 import "swiper/css/thumbs";
 
 import { Reveal } from "../hooks/reveal";
@@ -16,8 +15,29 @@ import "./work-section.css";
 
 export function WorkSection({ workRef }) {
   const [thumb, setThumb] = useState(null);
+  const [featuredSwiper, setFeaturedSwiper] = useState(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const featuredProjects = projects.filter((p) => p.featured);
   const additionalProjects = projects.filter((p) => !p.featured).slice(0, 4);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(motionPreference.matches);
+
+    updatePreference();
+    motionPreference.addEventListener("change", updatePreference);
+    return () => motionPreference.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!featuredSwiper || featuredSwiper.destroyed) return;
+
+    if (prefersReducedMotion) {
+      featuredSwiper.autoplay.stop();
+    } else {
+      featuredSwiper.autoplay.start();
+    }
+  }, [featuredSwiper, prefersReducedMotion]);
 
   return (
     <section className="work-section" ref={workRef} aria-label="ERAVIQ Featured Projects">
@@ -36,18 +56,26 @@ export function WorkSection({ workRef }) {
         <Reveal animation="animate-slide-up" threshold={0.1}>
           <div className="w-card-cont">
             <Swiper
-              modules={[Navigation, Thumbs, Autoplay]}
+              modules={[Thumbs, Autoplay]}
               thumbs={{ swiper: thumb && !thumb.destroyed ? thumb : null }}
               slidesPerView={1}
-              spaceBetween={30}
-              navigation={true}
-              autoplay={{ delay: 5000, disableOnInteraction: false }}
+              loop={featuredProjects.length > 1}
+              autoplay={
+                prefersReducedMotion
+                  ? false
+                  : { delay: 5000, disableOnInteraction: false }
+              }
+              onSwiper={setFeaturedSwiper}
               className="work-swiper"
             >
-              {featuredProjects.map((work) => (
+              {featuredProjects.map((work, index) => (
                 <SwiperSlide key={work.slug}>
                   <div className="w-card">
-                    <img src={work.image} alt={work.title} loading="lazy" />
+                    <img
+                      src={work.image}
+                      alt={work.title}
+                      loading={index === 0 ? "eager" : "lazy"}
+                    />
 
                     <div className="overlay-info">
                       <div className="w-tags-cont">
@@ -91,22 +119,47 @@ export function WorkSection({ workRef }) {
                 </SwiperSlide>
               ))}
             </Swiper>
+            <div
+              className="work-carousel-controls"
+              role="group"
+              aria-label="Featured project navigation"
+            >
+              <div className="work-carousel-arrows">
+                <button
+                  type="button"
+                  className="work-carousel-arrow"
+                  onClick={() => featuredSwiper?.slidePrev()}
+                  aria-label="Previous featured project"
+                  disabled={!featuredSwiper || featuredProjects.length < 2}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="work-carousel-arrow"
+                  onClick={() => featuredSwiper?.slideNext()}
+                  aria-label="Next featured project"
+                  disabled={!featuredSwiper || featuredProjects.length < 2}
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
         </Reveal>
 
         {/* Thumbs slider */}
         <Reveal animation="animate-scale-in" threshold={0.07}>
           <Swiper
-            slidesPerView={4}
-            spaceBetween={14}
+            slidesPerView="auto"
+            spaceBetween={6}
             onSwiper={setThumb}
             watchSlidesProgress={true}
             className="slide-w"
             breakpoints={{
-              320: { slidesPerView: 2, spaceBetween: 8 },
-              640: { slidesPerView: 3, spaceBetween: 12 },
-              1024: { slidesPerView: 5, spaceBetween: 14 },
+              481: { spaceBetween: 10 },
             }}
+            aria-label="Choose a featured project"
           >
             {featuredProjects.map((w) => (
               <SwiperSlide key={w.slug} className="slide">

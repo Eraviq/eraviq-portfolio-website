@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check, ArrowRight, MessageSquare } from "lucide-react";
 import SectionHeader from "../components/ui/SectionHeader";
@@ -11,6 +11,7 @@ export default function ServicesPage() {
   const [searchParams] = useSearchParams();
   const preselectedService = searchParams.get("service") || "Brand Identity";
   const [activeTab, setActiveTab] = useState(services[0].id);
+  const serviceTabsRef = useRef(null);
 
   const currentService = services.find((s) => s.id === activeTab) || services[0];
 
@@ -30,7 +31,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Services Showcase & Interactive Tabs */}
-      <section className="services-tab-section">
+      <section className="services-tab-section" ref={serviceTabsRef}>
         <div className="page-container">
           {/* Navigation Pills */}
           <div className="services-pill-nav" role="tablist" aria-label="Services disciplines">
@@ -134,7 +135,10 @@ export default function ServicesPage() {
                 <button
                   onClick={() => {
                     setActiveTab(svc.id);
-                    window.scrollTo({ top: 380, behavior: "smooth" });
+                    serviceTabsRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
                   }}
                   className="matrix-btn-learn"
                 >

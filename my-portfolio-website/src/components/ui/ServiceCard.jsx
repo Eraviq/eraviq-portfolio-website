@@ -12,16 +12,36 @@ function SignatureBadge() {
     const el = badgeRef.current;
     if (!el) return;
 
-    // Right → Center → Left → Center → Right, infinite
-    const tl = gsap.timeline({ repeat: -1, ease: "sine.inOut" });
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timeline;
+    const updateAnimation = () => {
+      timeline?.kill();
+      const card = el.parentElement;
+      if (!card) return;
 
-    tl.set(el, { left: "auto", right: "24px", xPercent: 0 })
-      .to(el, { right: "50%", xPercent: 50, duration: 2.4, ease: "sine.inOut" })
-      .to(el, { right: "auto", left: "24px", xPercent: 0, duration: 2.4, ease: "sine.inOut" })
-      .to(el, { left: "50%", xPercent: -50, duration: 2.4, ease: "sine.inOut" })
-      .to(el, { left: "auto", right: "24px", xPercent: 0, duration: 2.4, ease: "sine.inOut" });
+      const travel = Math.max(0, card.clientWidth - el.offsetWidth - 48);
+      gsap.set(el, { x: travel });
 
-    return () => tl.kill();
+      if (prefersReducedMotion.matches) return;
+
+      timeline = gsap.timeline({ repeat: -1, defaults: { ease: "sine.inOut" } });
+      timeline
+        .to(el, { x: travel / 2, duration: 2.5 })
+        .to(el, { x: 0, duration: 2.5 })
+        .to(el, { x: travel / 2, duration: 2.5 })
+        .to(el, { x: travel, duration: 2.5 });
+    };
+
+    updateAnimation();
+    const resizeObserver = new ResizeObserver(updateAnimation);
+    resizeObserver.observe(el.parentElement);
+    prefersReducedMotion.addEventListener("change", updateAnimation);
+
+    return () => {
+      timeline?.kill();
+      resizeObserver.disconnect();
+      prefersReducedMotion.removeEventListener("change", updateAnimation);
+    };
   }, []);
 
   return (

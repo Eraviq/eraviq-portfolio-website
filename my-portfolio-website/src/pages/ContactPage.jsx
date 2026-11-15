@@ -29,7 +29,7 @@ export default function ContactPage() {
   const [openFaq, setOpenFaq] = useState(null);
 
   const toggleFaq = (index) => {
-    setOpenFaq(openFaq === index ? null : index);
+    setOpenFaq((current) => (current === index ? null : index));
   };
 
   return (
@@ -139,20 +139,31 @@ export default function ContactPage() {
                 <div
                   key={idx}
                   className={`faq-item card-blur ${isOpen ? "open" : ""}`}
-                  onClick={() => toggleFaq(idx)}
                 >
-                  <div className="faq-question-row">
-                    <h4>{faq.q}</h4>
-                    <ChevronDown
-                      size={20}
-                      className={`faq-arrow ${isOpen ? "rotate" : ""}`}
-                    />
+                  <h3 className="faq-question-row">
+                    <button
+                      id={`faq-question-${idx}`}
+                      type="button"
+                      className="faq-question-button"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${idx}`}
+                      onClick={() => toggleFaq(idx)}
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        size={20}
+                        className={`faq-arrow ${isOpen ? "rotate" : ""}`}
+                      />
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-answer-${idx}`}
+                    className={`faq-answer-block${isOpen ? " animate-fade-in" : ""}`}
+                    aria-labelledby={`faq-question-${idx}`}
+                    hidden={!isOpen}
+                  >
+                    <p>{faq.a}</p>
                   </div>
-                  {isOpen && (
-                    <div className="faq-answer-block animate-fade-in">
-                      <p>{faq.a}</p>
-                    </div>
-                  )}
                 </div>
               );
             })}

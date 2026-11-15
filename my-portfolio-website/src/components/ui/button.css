@@ -28,13 +28,14 @@
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  z-index: -1;
+  z-index: 0;
   transition: opacity 0.25s ease;
   pointer-events: none;
 }
 
 .btn-text,
-.btn-icon-wrap {
+.btn-icon-wrap,
+.btn-spinner {
   position: relative;
   z-index: 1;
 }
@@ -43,11 +44,11 @@
   transform: translateY(-2px);
 }
 
-.btn-premium:hover:not(:disabled)::before {
+.btn-premium:hover:not(:disabled):not(.is-disabled)::before {
   opacity: 1;
 }
 
-.btn-premium:active:not(:disabled) {
+.btn-premium:active:not(:disabled):not(.is-disabled) {
   transform: translateY(0);
 }
 
@@ -56,7 +57,8 @@
   outline-offset: 3px;
 }
 
-.btn-premium:disabled {
+.btn-premium:disabled,
+.btn-premium.is-disabled {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;

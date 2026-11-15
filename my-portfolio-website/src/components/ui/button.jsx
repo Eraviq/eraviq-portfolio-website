@@ -48,7 +48,11 @@ const Button = ({
 
   const combinedClasses = `btn-premium btn-${variant} btn-${size} ${className} ${
     loading ? "is-loading" : ""
-  }`;
+  } ${disabled || loading ? "is-disabled" : ""}`;
+  const unavailableProps = {
+    "aria-disabled": disabled || loading || undefined,
+    tabIndex: disabled || loading ? -1 : undefined,
+  };
 
   if (to) {
     return (
@@ -56,6 +60,8 @@ const Button = ({
         to={to}
         className={combinedClasses}
         aria-label={ariaLabel || text}
+        {...unavailableProps}
+        onClick={disabled || loading ? (event) => event.preventDefault() : undefined}
         {...rest}
       >
         {content}
@@ -71,6 +77,8 @@ const Button = ({
         target={target || "_blank"}
         rel={rel || "noopener noreferrer"}
         aria-label={ariaLabel || text}
+        {...unavailableProps}
+        onClick={disabled || loading ? (event) => event.preventDefault() : undefined}
         {...rest}
       >
         {content}
@@ -85,6 +93,7 @@ const Button = ({
       onClick={onClick}
       disabled={disabled || loading}
       aria-label={ariaLabel || text}
+      {...unavailableProps}
       {...rest}
     >
       {content}

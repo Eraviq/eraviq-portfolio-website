@@ -20,7 +20,7 @@ export default function HeroImageGallery() {
       gsap.set(slides, {
         opacity: 0,
         filter: "blur(5px)",
-        scale: 1.05,
+        scale: 1,
       });
 
       gsap.set(slides[0], {
@@ -28,6 +28,8 @@ export default function HeroImageGallery() {
         filter: "blur(0px)",
         scale: 1,
       });
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       const imageTl = gsap.timeline({
         repeat: -1,
@@ -45,7 +47,6 @@ export default function HeroImageGallery() {
           next,
           {
             opacity: 1,
-            scale: 1,
             duration: 1.2,
             filter: "blur(0px)",
           },

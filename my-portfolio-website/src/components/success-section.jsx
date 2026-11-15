@@ -1,9 +1,8 @@
+import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Autoplay } from "swiper/modules";
-import { Star, Quote } from "lucide-react";
+import { Autoplay } from "swiper/modules";
+import { ChevronLeft, ChevronRight, Star, Quote } from "lucide-react";
 import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
 
 import { Reveal } from "../hooks/reveal";
 import SectionHeader from "./ui/SectionHeader";
@@ -11,6 +10,19 @@ import { testimonials, studioMetrics } from "../data/testimonialsData";
 import "./success-section.css";
 
 export function SuccessSection() {
+  const [swiper, setSwiper] = useState(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(motionPreference.matches);
+
+    updatePreference();
+    motionPreference.addEventListener("change", updatePreference);
+    return () => motionPreference.removeEventListener("change", updatePreference);
+  }, []);
+
   const renderStars = (rating) => {
     return Array.from({ length: 5 }).map((_, i) => (
       <Star
@@ -37,13 +49,17 @@ export function SuccessSection() {
 
         <Reveal animation="animate-fade-in" threshold={0.08}>
           <Swiper
-            modules={[Navigation, Pagination, Autoplay]}
+            modules={[Autoplay]}
             slidesPerView={1}
             spaceBetween={30}
-            navigation={true}
-            pagination={{ clickable: true }}
-            autoplay={{ delay: 5000, disableOnInteraction: false }}
+            autoplay={
+              prefersReducedMotion
+                ? false
+                : { delay: 5000, disableOnInteraction: false }
+            }
             className="s-card-cont animate-slide-up"
+            onSwiper={setSwiper}
+            onSlideChange={(instance) => setActiveSlide(instance.realIndex)}
           >
             {testimonials.map((testi, idx) => (
               <SwiperSlide key={idx}>
@@ -68,13 +84,45 @@ export function SuccessSection() {
               </SwiperSlide>
             ))}
           </Swiper>
+          <div className="testimonial-controls" aria-label="Testimonial navigation">
+            <button
+              type="button"
+              className="testimonial-arrow"
+              onClick={() => swiper?.slidePrev()}
+              aria-label="Previous testimonial"
+              disabled={!swiper || testimonials.length < 2}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <div className="testimonial-pagination">
+              {testimonials.map((testi, index) => (
+                <button
+                  type="button"
+                  key={testi.name}
+                  className={`testimonial-dot ${activeSlide === index ? "active" : ""}`}
+                  onClick={() => swiper?.slideTo(index)}
+                  aria-label={`Go to testimonial ${index + 1}`}
+                  aria-current={activeSlide === index ? "true" : undefined}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="testimonial-arrow"
+              onClick={() => swiper?.slideNext()}
+              aria-label="Next testimonial"
+              disabled={!swiper || testimonials.length < 2}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
         </Reveal>
 
         {/* Metrics Grid */}
         <Reveal animation="animate-fade-in" threshold={0.07}>
           <div className="metric-cont">
             {studioMetrics.map((item, idx) => (
-              <div className="metric card-blur" key={idx}>
+              <div className="metric" key={idx}>
                 <div className="metric-num">{item.metric}</div>
                 <div className="metric-lbl">{item.label}</div>
               </div>

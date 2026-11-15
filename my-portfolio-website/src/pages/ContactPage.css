@@ -53,6 +53,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
   padding: 16px 20px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -87,6 +88,11 @@
   flex-shrink: 0;
 }
 
+.channel-item > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .channel-icon-wrap.whatsapp {
   background: rgba(34, 197, 94, 0.12);
   color: #22c55e;
@@ -106,6 +112,7 @@
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-main);
+  overflow-wrap: anywhere;
 }
 
 .phone-lines-block h4 {
@@ -181,7 +188,6 @@
 .faq-item {
   padding: 24px 28px;
   border-radius: 14px;
-  cursor: pointer;
   text-align: left;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
@@ -196,13 +202,25 @@
 }
 
 .faq-question-row {
+  margin: 0;
+}
+
+.faq-question-button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.faq-question-row h4 {
+.faq-question-button span {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--text-main);
