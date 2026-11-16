@@ -25,9 +25,11 @@ export default function ProjectDetailPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([projectService.getProjectBySlug(slug), projectService.getProjects()])
-      .then(([selected, all]) => {
+    projectService.getProjects()
+      .then((all) => {
         if (!active) return;
+        const selected = all.find((item) => item.slug === slug);
+        if (!selected) throw new Error(`Project with slug "${slug}" not found`);
         setDetail({ slug, project: selected, relatedProjects: all.filter((item) => item.slug !== selected.slug).slice(0, 3), notFound: false });
       })
       .catch(() => { if (active) setDetail({ slug, project: null, relatedProjects: [], notFound: true }); });

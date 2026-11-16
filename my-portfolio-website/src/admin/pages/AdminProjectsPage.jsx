@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, ExternalLink } from "lucide-react";
 import { projectService } from "../../services/api";
+import LegacyProjectMigration from "../components/LegacyProjectMigration";
 import "../styles/admin.css";
 
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   useEffect(() => {
     let active = true;
     projectService.listAdminProjects()
@@ -15,9 +17,10 @@ export default function AdminProjectsPage() {
       .catch(() => { if (active) setError("Could not load projects. Check Firestore rules and indexes."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [refreshVersion]);
   return <section>
     <div className="admin-page-heading"><div><p className="admin-eyebrow">CONTENT MANAGEMENT</p><h1>Projects</h1><p>Manage published work and drafts.</p></div><Link className="admin-primary admin-button-link" to="/admin/projects/new"><Plus size={17}/> New project</Link></div>
+    <LegacyProjectMigration onComplete={() => { setError(""); setLoading(true); setRefreshVersion((version) => version + 1); }}/>
     {error && <p className="admin-error" role="alert">{error}</p>}
     {loading ? <div className="admin-inline-loading" role="status"><span className="admin-loading-spinner" aria-hidden="true"/> Loading projects…</div> : projects.length ? <div className="admin-project-table"><div className="admin-table-head"><span>Project</span><span>Category</span><span>Status</span><span>Featured</span><span /></div>
       {projects.map((project) => <article className="admin-table-row" key={project.id}>

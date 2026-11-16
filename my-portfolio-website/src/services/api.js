@@ -19,6 +19,10 @@ const getConfiguredDatabase = async () => {
 };
 const normalizeCategory = (category) => category === "Brand Identity" ? "Branding" : category;
 const normalizeAdminStatus = (status) => String(status || "draft").toLowerCase() === "published" ? "published" : "draft";
+const normalizeList = (value) => {
+  const values = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
+  return [...new Set(values.map((item) => String(item).trim()).filter(Boolean))];
+};
 const fromFirestore = (snapshot) => {
   const data = snapshot.data();
   const media = data.media || {};
@@ -45,26 +49,41 @@ const fromFirestore = (snapshot) => {
     challenge: data.caseStudy?.challenge || "",
     solution: data.caseStudy?.solution || "",
     deliverables: data.caseStudy?.deliverables || [],
-    technologies: data.tools || [],
+    technologies: normalizeList(data.tools),
     liveDemo: data.links?.liveUrl || null,
     github: data.links?.githubUrl || null,
     externalWebsite: data.links?.externalUrl || null,
   };
 };
 
+const fetchPublishedProjects = async () => {
+  try {
+    const [{ collection, getDocs, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const result = await getDocs(query(collection(db, COLLECTION), where("status", "==", "published")));
+    const projects = result.docs
+      .map(fromFirestore)
+      .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+
+    if (import.meta.env.DEV) {
+      console.info("[ERAVIQ] Published projects fetched from Firestore:", projects);
+      console.info(`[ERAVIQ] Published projects returned: ${projects.length}`);
+    }
+    return projects;
+  } catch (error) {
+    if (import.meta.env.DEV) console.error("[ERAVIQ] Firestore published-project query failed:", error);
+    throw error;
+  }
+};
+
 export const projectService = {
   async getProjects(category = "All") {
-    const [{ collection, getDocs, orderBy, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
-    const constraints = [where("status", "==", "published"), orderBy("sortOrder", "asc")];
-    if (category !== "All") constraints.unshift(where("category", "==", category));
-    const result = await getDocs(query(collection(db, COLLECTION), ...constraints));
-    return result.docs.map(fromFirestore);
+    const projects = await fetchPublishedProjects();
+    return category === "All" ? projects : projects.filter((project) => project.category === normalizeCategory(category));
   },
   async getProjectBySlug(slug) {
-    const [{ collection, getDocs, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
-    const result = await getDocs(query(collection(db, COLLECTION), where("slug", "==", slug), where("status", "==", "published")));
-    if (result.empty) throw new Error(`Project with slug "${slug}" not found`);
-    return fromFirestore(result.docs[0]);
+    const project = (await fetchPublishedProjects()).find((item) => item.slug === slug);
+    if (!project) throw new Error(`Project with slug "${slug}" not found`);
+    return project;
   },
   async listAdminProjects() {
     const [{ collection, getDocs, orderBy, query }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
@@ -75,7 +94,15 @@ export const projectService = {
     const [{ doc, getDoc }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
     const result = await getDoc(doc(db, COLLECTION, id));
     if (!result.exists()) throw new Error("Project not found");
-    return { ...result.data(), id: result.id, category: normalizeCategory(result.data().category), status: normalizeAdminStatus(result.data().status) };
+    return {
+      ...result.data(),
+      id: result.id,
+      category: normalizeCategory(result.data().category),
+      status: normalizeAdminStatus(result.data().status),
+      services: normalizeList(result.data().services),
+      tags: normalizeList(result.data().tags),
+      tools: normalizeList(result.data().tools),
+    };
   },
   async slugExists(slug, excludeId) {
     const [{ collection, getDocs, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
@@ -93,6 +120,9 @@ export const projectService = {
       ...fields,
       category: normalizeCategory(fields.category),
       status: normalizeAdminStatus(fields.status),
+      services: normalizeList(fields.services),
+      tags: normalizeList(fields.tags),
+      tools: normalizeList(fields.tools),
       slug: fields.slug.trim(),
       title: fields.title.trim(),
       updatedAt: now,
