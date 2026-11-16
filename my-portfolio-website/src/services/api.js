@@ -28,15 +28,18 @@ const fromFirestore = (snapshot) => {
   const media = data.media || {};
   const gallery = media.gallery || [];
   const main = media.main || media.cover;
+  const videoUrl = data.links?.videoUrl;
+  const mainPoster = main?.thumbnailUrl || media.thumbnail?.url || (media.cover?.mediaType === "image" ? media.cover.url : undefined);
+  const displayImage = media.thumbnail?.url || (media.cover?.mediaType === "video" ? media.cover.thumbnailUrl : media.cover?.url) || mainPoster || "";
   return {
     ...data,
     id: snapshot.id,
     category: normalizeCategory(data.category),
-    image: media.cover?.url || main?.url || "",
-    mainImage: main?.url || media.cover?.url || "",
-    mainMediaType: main?.mediaType || "image",
-    mainVideo: main?.mediaType === "video" ? main.url : undefined,
-    mainPoster: main?.thumbnailUrl || undefined,
+    image: displayImage,
+    mainImage: main?.mediaType === "video" ? mainPoster || "" : main?.url || media.cover?.url || "",
+    mainMediaType: videoUrl || main?.mediaType === "video" ? "video" : main?.mediaType || "image",
+    mainVideo: videoUrl || (main?.mediaType === "video" ? main.url : undefined),
+    mainPoster,
     showcaseImages: gallery.map((asset) => ({
       ...asset,
       image: asset.mediaType === "image" ? asset.url : undefined,
