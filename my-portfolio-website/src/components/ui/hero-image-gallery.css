@@ -36,3 +36,19 @@
     height: clamp(156px, 54vw, 220px);
   }
 }
+
+@media (max-width: 480px) {
+  .image-gallery-container {
+    width: 100%;
+    max-width: 100%;
+    height: clamp(168px, 52vw, 208px);
+    box-sizing: border-box;
+  }
+
+  .image-gallery-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}

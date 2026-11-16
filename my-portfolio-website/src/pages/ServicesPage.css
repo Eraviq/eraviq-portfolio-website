@@ -1,4 +1,8 @@
 .services-page-root {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   padding-top: 100px;
   background: var(--bg-main);
   min-height: 100vh;
@@ -10,6 +14,9 @@
 }
 
 .services-tab-section {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   padding: 40px 0 80px;
 }
 
@@ -52,11 +59,17 @@
 
 /* Deep Dive Card */
 .service-deepdive-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 48px;
   border-radius: 24px;
   text-align: left;
   border: 1px solid rgba(245, 158, 11, 0.3);
   background: linear-gradient(180deg, rgba(245, 158, 11, 0.04) 0%, rgba(18, 20, 29, 0.9) 100%);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .deepdive-header {
@@ -70,8 +83,10 @@
 
 .icon-title-group {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 20px;
+  flex-wrap: wrap;
 }
 
 .deepdive-icon-box {
@@ -99,12 +114,16 @@
   font-size: clamp(1.8rem, 3.5vw, 2.5rem);
   color: var(--text-main);
   margin: 4px 0 6px 0;
+  overflow-wrap: anywhere;
 }
 
 .deepdive-tagline {
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-muted);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .btn-deepdive-chat {
@@ -136,18 +155,26 @@
   margin-bottom: 36px;
   padding-bottom: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .deepdive-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 36px;
+}
+
+.deepdive-subpanel {
+  min-width: 0;
 }
 
 .deepdive-subpanel h3 {
   font-size: 1.25rem;
   color: var(--text-main);
   margin-bottom: 16px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .deliverables-check-list {
@@ -161,10 +188,20 @@
 
 .deliverables-check-list li {
   display: flex;
-  align-items: center;
+  min-width: 0;
+  align-items: flex-start;
   gap: 12px;
   font-size: 0.95rem;
   color: var(--text-main);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.deliverables-check-list li > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .icon-check {
@@ -183,6 +220,7 @@
 
 .process-step-list li {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 14px;
   background: rgba(255, 255, 255, 0.03);
@@ -199,9 +237,12 @@
 }
 
 .step-text {
+  min-width: 0;
   font-size: 0.95rem;
   color: var(--text-main);
   font-weight: 500;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 /* Full Matrix */
@@ -223,7 +264,7 @@
 
 .services-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   grid-auto-rows: 1fr;
   gap: 24px;
 }
@@ -297,7 +338,17 @@
   font-size: 0.88rem;
   cursor: pointer;
   padding: 0;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  text-align: left;
   transition: gap 0.2s ease;
+}
+
+.matrix-btn-learn span {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .matrix-btn-learn:hover {
@@ -310,16 +361,226 @@
 }
 
 @media (max-width: 800px) {
-  .deepdive-grid-2 {
-    grid-template-columns: 1fr;
-  }
-
-  .service-deepdive-card {
-    padding: 28px 20px;
-  }
-
   .deepdive-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .services-tab-section {
+    padding: 28px 0 64px;
+  }
+
+  .services-pill-nav {
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .service-deepdive-card {
+    padding: 24px;
+    border-radius: 18px;
+  }
+
+  .deepdive-header {
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .icon-title-group {
+    width: 100%;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .deepdive-icon-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+  }
+
+  .discipline-badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+  }
+
+  .deepdive-header h2 {
+    margin: 5px 0 6px;
+    font-size: clamp(1.55rem, 6vw, 2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .deepdive-tagline {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .deepdive-actions,
+  .btn-deepdive-chat {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .btn-deepdive-chat {
+    justify-content: center;
+  }
+
+  .deepdive-overview {
+    margin: 0 0 24px;
+    padding-bottom: 20px;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .deepdive-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .deepdive-subpanel h3 {
+    margin-bottom: 14px;
+    font-size: 1.12rem;
+    line-height: 1.3;
+  }
+
+  .deliverables-check-list {
+    gap: 14px;
+  }
+
+  .deliverables-check-list li {
+    gap: 10px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .process-step-list {
+    gap: 12px;
+  }
+
+  .process-step-list li {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .step-text {
+    min-width: 0;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  .services-page-root,
+  .services-tab-section,
+  .services-tab-section > .page-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100vw;
+    min-width: 0;
+  }
+
+  .services-tab-section {
+    overflow-x: hidden;
+  }
+
+  .services-pill-nav {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .service-nav-pill {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .service-deepdive-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .deepdive-header,
+  .icon-title-group,
+  .deepdive-grid-2,
+  .deepdive-subpanel,
+  .process-step-list li {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .deepdive-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deliverables-check-list,
+  .process-step-list {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .process-step-list li {
+    padding-inline: 10px;
+  }
+
+  .deepdive-header h2,
+  .deepdive-tagline,
+  .deepdive-overview,
+  .deepdive-subpanel h3,
+  .deliverables-check-list li,
+  .step-text {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .services-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .service-matrix-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .matrix-highlights,
+  .matrix-highlights li {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .services-page-root :is(h1, h2, h3, h4, p, li, .step-text, .matrix-desc) {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+}
+
+@media (max-width: 400px) {
+  .service-deepdive-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .btn-deepdive-chat {
+    min-height: 46px;
+    padding-inline: 16px;
   }
 }

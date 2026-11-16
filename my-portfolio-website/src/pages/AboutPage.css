@@ -53,19 +53,24 @@
   position: absolute;
   bottom: 0;
   left: 0;
+  display: flex;
   width: 100%;
+  flex-direction: column;
+  gap: 4px;
   padding: 24px;
   background: linear-gradient(to top, rgba(9, 10, 15, 0.95), transparent);
   text-align: left;
 }
 
 .director-info-overlay h3 {
+  margin: 0;
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--text-main);
 }
 
 .director-info-overlay p {
+  margin: 0;
   font-size: 0.9rem;
   color: var(--accent);
   font-weight: 600;
@@ -99,6 +104,7 @@
 }
 
 .narrative-text-wrap p {
+  margin: 0;
   font-size: 1rem;
   line-height: 1.65;
   color: var(--text-muted);
@@ -175,6 +181,7 @@
 }
 
 .principle-card p {
+  margin: 0;
   font-size: 0.92rem;
   color: var(--text-muted);
   line-height: 1.55;
@@ -219,6 +226,14 @@
     gap: 40px;
   }
 
+  .director-image-card {
+    width: min(100%, 380px);
+  }
+
+  .director-img-wrap {
+    height: clamp(340px, 54vw, 460px);
+  }
+
   .narrative-metrics-row {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -229,13 +244,158 @@
     padding-top: 80px;
   }
 
+  .about-page-hero {
+    padding: 32px 0 24px;
+  }
+
+  .about-page-hero .section-header-block {
+    margin-bottom: 0;
+  }
+
+  .about-page-hero .section-badge {
+    margin-bottom: 12px;
+    font-size: 0.68rem;
+  }
+
+  .about-page-hero .section-heading {
+    max-width: 15ch;
+    margin-bottom: 12px;
+    font-size: clamp(1.8rem, 8.5vw, 2.3rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .about-page-hero .section-lead-text {
+    max-width: 36ch;
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  .narrative-section {
+    padding: 28px 0 64px;
+  }
+
+  .narrative-grid {
+    gap: 28px;
+  }
+
+  .director-image-card {
+    width: min(100%, 360px);
+    border-radius: 16px;
+  }
+
   .director-img-wrap {
-    height: 380px;
+    height: clamp(270px, 88vw, 340px);
+  }
+
+  .director-info-overlay {
+    gap: 3px;
+    padding: 52px 16px 16px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(9, 10, 15, 0.58) 36%,
+      rgba(9, 10, 15, 0.96)
+    );
+  }
+
+  .director-info-overlay h3 {
+    font-size: 1.18rem;
+    line-height: 1.25;
+  }
+
+  .director-info-overlay p {
+    max-width: 32ch;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .narrative-text-wrap {
+    gap: 14px;
+  }
+
+  .narrative-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+  }
+
+  .narrative-text-wrap h2 {
+    max-width: 18ch;
+    font-size: clamp(1.65rem, 7.8vw, 2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .lead-para {
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+
+  .narrative-text-wrap p {
+    font-size: 0.95rem;
+    line-height: 1.65;
   }
 
   .narrative-metrics-row {
     grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+    margin-top: 6px;
+    padding-top: 20px;
+  }
+
+  .narrative-stat {
+    min-width: 0;
+  }
+
+  .narrative-stat .num {
+    font-size: 1.5rem;
+  }
+
+  .narrative-stat .lbl {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .principles-section {
+    padding: 56px 0 68px;
+  }
+
+  .principles-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .principle-card {
+    padding: 24px 20px;
+    border-radius: 15px;
+  }
+
+  .principle-card h3 {
+    font-size: 1.12rem;
+  }
+
+  .about-cta-section {
+    padding: 36px 0 72px;
+  }
+
+  .cta-card {
     gap: 12px;
+    border-radius: 18px;
+  }
+
+  .cta-card h2 {
+    font-size: clamp(1.6rem, 7.5vw, 2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .cta-card p {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.55;
   }
 
   .cta-action-btns {
@@ -256,12 +416,24 @@
   }
 
   .cta-card {
-    padding: 48px 20px;
+    padding: 36px 18px;
   }
 }
 
 @media (max-width: 360px) {
   .director-img-wrap {
-    height: 300px;
+    height: clamp(260px, 88vw, 310px);
+  }
+
+  .narrative-metrics-row {
+    gap: 12px 8px;
+  }
+
+  .narrative-stat .num {
+    font-size: 1.35rem;
+  }
+
+  .cta-card {
+    padding: 40px 16px;
   }
 }
