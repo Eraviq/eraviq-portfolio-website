@@ -257,6 +257,119 @@
 }
 
 @media (max-width: 600px) {
+  .contact-page-root {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .contact-page-root > section,
+  .contact-page-root .page-container,
+  .contact-split-grid,
+  .contact-split-grid > *,
+  .studio-channels-panel,
+  .contact-form-panel,
+  .channels-card,
+  .contact-form-card,
+  .faq-stack,
+  .faq-item {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .contact-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-page-root :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    li,
+    .section-badge,
+    .section-heading,
+    .section-lead-text,
+    .channels-lead,
+    .sched-item > span,
+    .faq-question-button span,
+    .faq-answer-block,
+    .form-label,
+    .form-subtitle,
+    .form-error-banner > span,
+    .form-success-banner > *
+  ) {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+  }
+
+  .contact-page-hero {
+    padding: 40px 0 24px;
+  }
+
+  .contact-page-hero .section-header-block {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .contact-page-hero .section-heading {
+    font-size: clamp(1.75rem, 8vw, 2.35rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .contact-page-hero .section-lead-text {
+    line-height: 1.6;
+  }
+
+  .contact-form-section,
+  .contact-faq-section {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .contact-split-grid {
+    gap: 28px;
+  }
+
+  .channels-card,
+  .contact-form-card,
+  .faq-item {
+    overflow-wrap: anywhere;
+  }
+
+  .form-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-group,
+  .form-input,
+  .form-select,
+  .form-textarea,
+  .form-submit-btn {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .faq-question-button {
+    min-width: 0;
+  }
+
+  .faq-question-button span {
+    flex: 1 1 auto;
+  }
+
   .channels-card {
     gap: 22px;
     padding: 24px 16px;
@@ -295,6 +408,12 @@
 }
 
 @media (max-width: 360px) {
+  .contact-page-root,
+  .contact-page-root > section,
+  .contact-page-root .page-container {
+    max-width: 100%;
+  }
+
   .channels-card {
     padding: 20px 12px;
   }
