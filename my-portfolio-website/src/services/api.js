@@ -23,25 +23,54 @@ const normalizeList = (value) => {
   const values = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
   return [...new Set(values.map((item) => String(item).trim()).filter(Boolean))];
 };
+const isMediaAsset = (value) => value && typeof value === "object" && typeof value.url === "string";
+const collectMediaAssets = (value, role = "Supporting image", result = []) => {
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectMediaAssets(item, role, result));
+  } else if (isMediaAsset(value)) {
+    result.push({ ...value, role: value.role || role });
+  } else if (value && typeof value === "object") {
+    Object.entries(value).forEach(([key, item]) => collectMediaAssets(item, key, result));
+  }
+  return result;
+};
 const fromFirestore = (snapshot) => {
   const data = snapshot.data();
   const media = data.media || {};
-  const gallery = media.gallery || [];
-  const main = media.main || media.cover;
+  const category = normalizeCategory(data.service || data.category);
+  const legacyGallery = Array.isArray(media.gallery) ? media.gallery : [];
+  const isVideoProject = category === "Video Editing" || category === "Motion Graphics";
+  const videoAsset = media.video;
+  const main = (isVideoProject && isMediaAsset(videoAsset) ? videoAsset : null)
+    || media.main || media.frontCover || media.cover;
   const videoUrl = data.links?.videoUrl;
-  const mainPoster = main?.thumbnailUrl || media.thumbnail?.url || (media.cover?.mediaType === "image" ? media.cover.url : undefined);
-  const displayImage = media.thumbnail?.url || (media.cover?.mediaType === "video" ? media.cover.thumbnailUrl : media.cover?.url) || mainPoster || "";
+  const posterAsset = media.thumbnail || media.cover || media.frontCover;
+  const mainPoster = main?.thumbnailUrl || posterAsset?.url || (main?.mediaType === "image" ? main.url : undefined);
+  const displayImage = media.thumbnail?.url || (posterAsset?.mediaType === "video" ? posterAsset.thumbnailUrl : posterAsset?.url) || mainPoster || "";
+  const structuredAssets = collectMediaAssets(Object.fromEntries(
+    Object.entries(media).filter(([key]) => !["main", "cover", "thumbnail", "gallery"].includes(key)),
+  ));
+  const seenUrls = new Set([main?.url, media.main?.url, media.cover?.url, media.frontCover?.url].filter(Boolean));
+  const gallery = [...legacyGallery, ...structuredAssets].filter((asset) => {
+    if (!asset?.url || seenUrls.has(asset.url)) return false;
+    seenUrls.add(asset.url);
+    return true;
+  });
   return {
     ...data,
     id: snapshot.id,
-    category: normalizeCategory(data.category),
+    service: category,
+    category,
+    subcategory: data.subcategory || "",
     image: displayImage,
-    mainImage: main?.mediaType === "video" ? mainPoster || "" : main?.url || media.cover?.url || "",
+    mainImage: main?.mediaType === "video" ? mainPoster || "" : main?.url || media.cover?.url || media.frontCover?.url || "",
     mainMediaType: videoUrl || main?.mediaType === "video" ? "video" : main?.mediaType || "image",
     mainVideo: videoUrl || (main?.mediaType === "video" ? main.url : undefined),
     mainPoster,
     showcaseImages: gallery.map((asset) => ({
       ...asset,
+      type: asset.kind || asset.role || "Supporting image",
+      label: asset.label || asset.kind || asset.role || "Supporting image",
       image: asset.mediaType === "image" ? asset.url : undefined,
       video: asset.mediaType === "video" ? asset.url : undefined,
       poster: asset.thumbnailUrl || undefined,
@@ -52,6 +81,10 @@ const fromFirestore = (snapshot) => {
     challenge: data.caseStudy?.challenge || "",
     solution: data.caseStudy?.solution || "",
     deliverables: data.caseStudy?.deliverables || [],
+    features: normalizeList(data.features),
+    brandColors: normalizeList(data.brandColors),
+    typography: normalizeList(data.typography),
+    duration: data.duration || "",
     technologies: normalizeList(data.tools),
     liveDemo: data.links?.liveUrl || null,
     github: data.links?.githubUrl || null,
@@ -100,7 +133,8 @@ export const projectService = {
     return {
       ...result.data(),
       id: result.id,
-      category: normalizeCategory(result.data().category),
+      category: normalizeCategory(result.data().service || result.data().category),
+      service: normalizeCategory(result.data().service || result.data().category),
       status: normalizeAdminStatus(result.data().status),
       services: normalizeList(result.data().services),
       tags: normalizeList(result.data().tags),
@@ -121,7 +155,9 @@ export const projectService = {
     const now = serverTimestamp();
     const payload = {
       ...fields,
-      category: normalizeCategory(fields.category),
+      category: normalizeCategory(fields.service || fields.category),
+      service: normalizeCategory(fields.service || fields.category),
+      subcategory: String(fields.subcategory || "").trim(),
       status: normalizeAdminStatus(fields.status),
       services: normalizeList(fields.services),
       tags: normalizeList(fields.tags),

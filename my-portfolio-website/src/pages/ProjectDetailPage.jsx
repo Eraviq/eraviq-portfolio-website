@@ -96,7 +96,7 @@ export default function ProjectDetailPage() {
               <span className="spec-label">
                 <Layers size={14} /> Category
               </span>
-              <span className="spec-value">{project.category}</span>
+              <span className="spec-value">{project.subcategory || project.service || project.category}</span>
             </div>
           </div>
         </div>
@@ -108,6 +108,17 @@ export default function ProjectDetailPage() {
           <CaseStudyShowcase project={project} />
         </div>
       </section>
+
+      {(project.features?.length > 0 || project.brandColors?.length > 0 || project.typography?.length > 0 || project.brandGuidelines) && (
+        <section className="detail-narrative-section">
+          <div className="page-container detail-project-system card-blur">
+            {project.features?.length > 0 && <div><h2>Project features</h2><ul>{project.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></div>}
+            {project.brandColors?.length > 0 && <div><h2>Brand colours</h2><div className="tech-tags-cloud">{project.brandColors.map((colour) => <span className="tech-tag" key={colour}>{colour}</span>)}</div></div>}
+            {project.typography?.length > 0 && <div><h2>Typography</h2><div className="tech-tags-cloud">{project.typography.map((font) => <span className="tech-tag" key={font}>{font}</span>)}</div></div>}
+            {project.brandGuidelines && <div><h2>Brand guidelines</h2><p>{project.brandGuidelines}</p></div>}
+          </div>
+        </section>
+      )}
 
       {/* Challenge & Solution Grid */}
       <section className="detail-narrative-section">

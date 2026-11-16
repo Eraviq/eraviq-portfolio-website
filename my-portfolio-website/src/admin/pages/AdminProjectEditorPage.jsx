@@ -11,6 +11,8 @@ const emptyProject = () => ({
   title: "",
   slug: "",
   category: PROJECT_CATEGORIES[0],
+  service: PROJECT_CATEGORIES[0],
+  subcategory: PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]].subcategories[0].value,
   client: "",
   completionDate: "",
   year: new Date().getFullYear(),
@@ -23,6 +25,7 @@ const emptyProject = () => ({
   features: [],
   brandColors: [],
   typography: [],
+  brandGuidelines: "",
   duration: "",
   caseStudy: { challenge: "", solution: "", deliverables: [], timeline: "" },
   media: { cover: null, main: null, thumbnail: null, gallery: [] },
@@ -33,7 +36,8 @@ const emptyProject = () => ({
 const FIELD_DEFINITIONS = {
   title: { label: "Project title", path: "title", type: "text", required: true, maxLength: 120, wide: true },
   slug: { label: "URL slug", path: "slug", type: "text", required: true, maxLength: 100 },
-  category: { label: "Category", path: "category", type: "category", required: true },
+  category: { label: "Service", path: "category", type: "category", required: true },
+  subcategory: { label: "Subcategory", path: "subcategory", type: "subcategory", required: true },
   client: { label: "Client", path: "client", type: "text", maxLength: 100 },
   completionDate: { label: "Completion date", path: "completionDate", type: "date" },
   description: { label: "Description", path: "description", type: "textarea", required: true, maxLength: 1000, wide: true },
@@ -43,6 +47,7 @@ const FIELD_DEFINITIONS = {
   features: { label: "Features", path: "features", type: "list", hint: "Separate values with commas" },
   brandColors: { label: "Brand colours", path: "brandColors", type: "list", hint: "Hex values or names, separated by commas" },
   typography: { label: "Typography", path: "typography", type: "list", hint: "Font families, separated by commas" },
+  brandGuidelines: { label: "Brand guidelines", path: "brandGuidelines", type: "textarea", hint: "Guideline summary or link description", wide: true },
   duration: { label: "Duration", path: "duration", type: "text", placeholder: "e.g. 01:45" },
   liveUrl: { label: "Website URL", path: "links.liveUrl", type: "url", placeholder: "https://" },
   githubUrl: { label: "GitHub URL", path: "links.githubUrl", type: "url", placeholder: "https://" },
@@ -70,7 +75,8 @@ export default function AdminProjectEditorPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const formConfig = PROJECT_FORM_CONFIG[project.category] || PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]];
+  const categoryConfig = PROJECT_FORM_CONFIG[project.category] || PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]];
+  const formConfig = categoryConfig.subcategories.find((item) => item.value === project.subcategory) || categoryConfig.subcategories[0];
 
   useEffect(() => {
     if (!projectId) return undefined;
@@ -79,9 +85,14 @@ export default function AdminProjectEditorPage() {
       .then((data) => {
         if (!active) return;
         const defaults = emptyProject();
+        const category = data.service || data.category || defaults.category;
+        const serviceConfig = PROJECT_FORM_CONFIG[category] || PROJECT_FORM_CONFIG[defaults.category];
         setProject({
           ...defaults,
           ...data,
+          category,
+          service: category,
+          subcategory: data.subcategory || serviceConfig.subcategories[0].value,
           links: { ...defaults.links, ...data.links },
           caseStudy: { ...defaults.caseStudy, ...data.caseStudy },
           media: { ...defaults.media, ...data.media },
@@ -95,6 +106,10 @@ export default function AdminProjectEditorPage() {
   const setField = (field, value) => {
     const definition = FIELD_DEFINITIONS[field];
     setProject((current) => {
+      if (field === "category") {
+        const firstSubcategory = PROJECT_FORM_CONFIG[value]?.subcategories[0]?.value || "";
+        return { ...current, category: value, service: value, subcategory: firstSubcategory };
+      }
       if (field === "title") {
         return { ...current, title: value, slug: projectId ? current.slug : slugify(value) };
       }
@@ -125,6 +140,10 @@ export default function AdminProjectEditorPage() {
           <select required value={project.category} onChange={(event) => setField(field, event.target.value)}>
             {PROJECT_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
           </select>
+        ) : definition.type === "subcategory" ? (
+          <select required value={formConfig.value} onChange={(event) => setField(field, event.target.value)}>
+            {categoryConfig.subcategories.map((item) => <option key={item.value} value={item.value}>{item.value}</option>)}
+          </select>
         ) : definition.type === "textarea" ? (
           <textarea {...commonProps} rows={field === "description" ? 3 : 4} />
         ) : (
@@ -138,16 +157,26 @@ export default function AdminProjectEditorPage() {
   const submit = async (event) => {
     event.preventDefault();
     setError("");
-    const visibleFields = formConfig.sections.flatMap((section) => section.fields || []);
+    const visibleFields = [...categoryConfig.commonFields, ...formConfig.sections.flatMap((section) => section.fields || [])];
     const visibleUrlFields = visibleFields.filter((field) => FIELD_DEFINITIONS[field].type === "url");
     const invalidUrl = visibleUrlFields.some((field) => {
       const url = readPath(project, FIELD_DEFINITIONS[field].path);
       return url && !/^https?:\/\//i.test(url);
     });
-    const hasVisibleVideoUrl = visibleUrlFields.includes("videoUrl") && Boolean(project.links.videoUrl);
+    const primaryAsset = readPath(project.media, formConfig.media.primaryKey) || project.media.main || project.media.cover;
+    const hasVideo = Boolean(project.media.video?.url || (visibleUrlFields.includes("videoUrl") && project.links.videoUrl));
 
-    if (project.status === "published" && !project.media.cover?.url && !hasVisibleVideoUrl) {
-      setError("Add the primary artwork, screenshot, or video before publishing.");
+    if (!project.title.trim() || !project.description.trim()) {
+      setError("Add a project title and description before saving.");
+      return;
+    }
+
+    if (project.status === "published" && formConfig.media.primaryRequired && !primaryAsset?.url) {
+      setError(`Add ${formConfig.media.primaryLabel.toLowerCase()} before publishing.`);
+      return;
+    }
+    if (project.status === "published" && formConfig.media.requireVideo && !hasVideo) {
+      setError("Add a video upload or video URL before publishing.");
       return;
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug)) {
@@ -190,19 +219,27 @@ export default function AdminProjectEditorPage() {
   return (
     <section className="admin-form-page">
       <Link className="admin-back-link" to="/admin"><ArrowLeft size={16} /> Back to projects</Link>
-      <div className="admin-page-heading"><div><p className="admin-eyebrow">PROJECT MANAGEMENT</p><h1>{projectId ? "Edit project" : "New project"}</h1><p>Fields adapt to the selected service. Hidden values are kept if you switch categories.</p></div></div>
+      <div className="admin-page-heading"><div><p className="admin-eyebrow">PROJECT MANAGEMENT</p><h1>{projectId ? "Edit project" : "New project"}</h1><p>Choose a service and subcategory to tailor fields and media. Hidden values are kept if you switch.</p></div></div>
       <form className="admin-project-form" onSubmit={submit}>
-        {formConfig.sections.map((section) => (
-          <section className="admin-form-section" key={section.title}>
-            <h2>{section.title}</h2>
-            {section.media ? (
-              <ProjectMediaManager media={project.media} category={project.category} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
-            ) : (
-              <div className="admin-form-grid">{section.fields.map(renderField)}</div>
-            )}
+        <div className="admin-project-form-layout">
+          <div className="admin-project-form-fields">
+            <section className="admin-form-section">
+              <h2>Project details</h2>
+              <div className="admin-form-grid">{categoryConfig.commonFields.map(renderField)}</div>
+            </section>
+            {formConfig.sections.map((section) => (
+              <section className="admin-form-section" key={section.title}>
+                <h2>{section.title}</h2>
+                <div className="admin-form-grid">{section.fields.map(renderField)}</div>
+              </section>
+            ))}
+          </div>
+          <section className="admin-form-section admin-project-form-media">
+            <h2>Add Project Media</h2>
+            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
           </section>
-        ))}
-        <section className="admin-form-section">
+        </div>
+        <section className="admin-form-section admin-project-publishing">
           <h2>Publishing</h2>
           <div className="admin-form-grid">
             <label>Status<select value={project.status} onChange={(event) => setProject((current) => ({ ...current, status: event.target.value }))}><option value="draft">Draft</option><option value="published">Published</option></select></label>

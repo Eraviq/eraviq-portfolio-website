@@ -3,25 +3,35 @@ import { Trash2, Upload } from "lucide-react";
 import { uploadMedia } from "../services/cloudinaryService";
 
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/gif";
+const readPath = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
+const writePath = (object, path, value) => {
+  const [key, ...rest] = path.split(".");
+  return rest.length ? { ...object, [key]: writePath(object[key] || {}, rest.join("."), value) } : { ...object, [key]: value };
+};
 
-export default function ProjectMediaManager({ media, category, mediaConfig, onChange }) {
+export default function ProjectMediaManager({ media, category, subcategory, mediaConfig, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [selectedRole, setSelectedRole] = useState(mediaConfig.roles[0]);
-  const role = mediaConfig.roles.includes(selectedRole) ? selectedRole : mediaConfig.roles[0];
-  const acceptedTypes = mediaConfig.allowVideo ? `${IMAGE_TYPES},video/mp4,video/webm,video/quicktime` : IMAGE_TYPES;
+  const [kindSelections, setKindSelections] = useState({});
+  const primary = readPath(media, mediaConfig.primaryKey) || media.main || media.cover;
+  const thumbnail = media.thumbnail;
 
-  const upload = async (event, assetRole, destination = "gallery") => {
-    const file = event.target.files?.[0];
+  const upload = async (event, { path, role, multiple = false, kind }) => {
+    const files = [...(event.target.files || [])];
     event.target.value = "";
-    if (!file) return;
+    if (!files.length) return;
     setBusy(true);
     setError("");
     try {
-      const asset = await uploadMedia(file, assetRole);
-      if (destination === "cover") onChange({ ...media, cover: asset, main: asset });
-      else if (destination === "thumbnail") onChange({ ...media, thumbnail: asset });
-      else onChange({ ...media, gallery: [...(media.gallery || []), asset] });
+      const current = readPath(media, path);
+      const uploaded = [];
+      for (const file of multiple ? files : files.slice(0, 1)) {
+        uploaded.push({ ...await uploadMedia(file, role), role, subcategory, ...(kind ? { kind } : {}) });
+      }
+      const next = multiple ? [...(Array.isArray(current) ? current : []), ...uploaded] : uploaded[0];
+      let updated = writePath(media, path, next);
+      if (path === mediaConfig.primaryKey) updated = { ...updated, main: uploaded[0] };
+      onChange(updated);
     } catch (uploadError) {
       setError(uploadError.message || "Media upload failed.");
     } finally {
@@ -29,48 +39,78 @@ export default function ProjectMediaManager({ media, category, mediaConfig, onCh
     }
   };
 
-  const visibleGallery = (media.gallery || [])
-    .map((asset, index) => ({ asset, index }))
-    .filter(({ asset }) => !asset.role || mediaConfig.roles.includes(asset.role));
-  const cover = media.cover;
-  const thumbnail = media.thumbnail;
+  const removeAt = (path, index, multiple) => {
+    const current = readPath(media, path);
+    const next = multiple ? current.filter((_, itemIndex) => itemIndex !== index) : null;
+    let updated = writePath(media, path, next);
+    if (path === mediaConfig.primaryKey) updated = { ...updated, main: null };
+    onChange(updated);
+  };
+
+  const updateAt = (path, index, multiple, updatedAsset) => {
+    const current = readPath(media, path);
+    const next = multiple ? current.map((item, itemIndex) => itemIndex === index ? updatedAsset : item) : updatedAsset;
+    onChange(writePath(media, path, next));
+  };
+
+  const legacyAssets = (media.gallery || [])
+    .map((asset, index) => ({ asset, index }));
+  const primaryAccept = mediaConfig.allowPrimaryVideo ? `${IMAGE_TYPES},video/mp4,video/webm,video/quicktime` : IMAGE_TYPES;
 
   return (
-    <section className="admin-project-media">
-      <p className="admin-help">Upload files for {category}. Existing media for other categories is kept when you switch types.</p>
-      <div className="admin-media-grid">
-        {cover && <MediaCard asset={cover} onChange={(updated) => onChange({ ...media, cover: updated, main: updated })} onRemove={() => onChange({ ...media, cover: null, main: null })} />}
+    <div className="admin-project-media">
+      <p className="admin-help">{category} · {subcategory}. Upload fields are tailored to this subcategory; other media is retained if you switch.</p>
+
+      <div className="admin-media-primary-grid">
+        {primary && <MediaCard asset={primary} onChange={(updated) => updateAt(mediaConfig.primaryKey, 0, false, updated)} onRemove={() => removeAt(mediaConfig.primaryKey, 0, false)} />}
         {thumbnail && <MediaCard asset={thumbnail} onChange={(updated) => onChange({ ...media, thumbnail: updated })} onRemove={() => onChange({ ...media, thumbnail: null })} />}
-        {visibleGallery.map(({ asset, index }) => (
-          <MediaCard
-            key={asset.id || asset.url}
-            asset={asset}
-            onChange={(updated) => onChange({ ...media, gallery: media.gallery.map((item, itemIndex) => itemIndex === index ? updated : item) })}
-            onRemove={() => onChange({ ...media, gallery: media.gallery.filter((_, itemIndex) => itemIndex !== index) })}
-          />
-        ))}
-        <div className="admin-upload-tile">
-          <Upload size={22} aria-hidden="true" />
-          <strong>{busy ? "Uploading…" : "Add media"}</strong>
-          <small>{mediaConfig.allowVideo ? "Images or video, max 100 MB" : "Images, max 100 MB"}</small>
-          <select aria-label="Media role" value={role} onChange={(event) => setSelectedRole(event.target.value)}>
-            {mediaConfig.roles.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-          <label className="admin-file-picker">Choose file<input disabled={busy} type="file" accept={acceptedTypes} onChange={(event) => upload(event, role)} /></label>
-        </div>
       </div>
+
       <div className="admin-media-upload-row">
         <label className="admin-cover-upload">
-          <span>{cover ? `Replace ${mediaConfig.coverLabel.toLowerCase()}` : `Add ${mediaConfig.coverLabel.toLowerCase()}`} <small>{cover ? "A replacement uploads as a new Cloudinary asset." : "Required before publishing unless a visible video URL is provided."}</small></span>
-          <input disabled={busy} type="file" accept={acceptedTypes} onChange={(event) => upload(event, "Main artwork / preview", "cover")} />
+          <span>{primary ? `Replace ${mediaConfig.coverLabel.toLowerCase()}` : `Add ${mediaConfig.coverLabel.toLowerCase()}`} <small>{mediaConfig.primaryRequired ? "Required before publishing." : "Optional primary artwork / poster."}</small></span>
+          <input disabled={busy} type="file" accept={primaryAccept} onChange={(event) => upload(event, { path: mediaConfig.primaryKey, role: "Main artwork / preview" })} />
         </label>
         <label className="admin-cover-upload">
-          <span>{thumbnail ? "Replace thumbnail" : "Add thumbnail"} <small>Optional image used as the project card preview.</small></span>
-          <input disabled={busy} type="file" accept={IMAGE_TYPES} onChange={(event) => upload(event, "Thumbnail", "thumbnail")} />
+          <span>{thumbnail ? "Replace thumbnail" : "Add thumbnail"} <small>Optional image used for project previews.</small></span>
+          <input disabled={busy} type="file" accept={IMAGE_TYPES} onChange={(event) => upload(event, { path: "thumbnail", role: "Thumbnail" })} />
         </label>
       </div>
+
+      <div className="admin-media-section-grid">
+        {mediaConfig.sections.map((section) => {
+          const multiple = section.multiple !== false;
+          const stored = readPath(media, section.key);
+          const assets = multiple ? (Array.isArray(stored) ? stored : []) : stored ? [stored] : [];
+          const kind = kindSelections[section.key] || "";
+          const accept = section.allowVideo ? `${IMAGE_TYPES},video/mp4,video/webm,video/quicktime` : IMAGE_TYPES;
+          return (
+            <section className="admin-media-bucket" key={section.key}>
+              <div className="admin-media-bucket-heading"><div><h3>{section.title}</h3><p>{multiple ? "Add as many as this project needs." : "One image slot."}</p></div>{section.kinds && <select aria-label={`${section.title} type`} value={kind} onChange={(event) => setKindSelections((current) => ({ ...current, [section.key]: event.target.value }))}><option value="">General / not specified</option>{section.kinds.map((item) => <option key={item} value={item}>{item}</option>)}</select>}</div>
+              <div className="admin-media-grid">
+                {assets.map((asset, index) => <MediaCard key={asset.id || asset.url || `${section.key}-${index}`} asset={asset} onChange={(updated) => updateAt(section.key, index, multiple, updated)} onRemove={() => removeAt(section.key, index, multiple)} />)}
+                <label className="admin-upload-tile">
+                  <Upload size={20} aria-hidden="true" />
+                  <strong>{busy ? "Uploading…" : `Add ${section.title.toLowerCase()}`}</strong>
+                  <small>{section.allowVideo ? "Images or video · max 100 MB" : "Image · max 100 MB"}</small>
+                  <input disabled={busy} type="file" multiple={multiple} accept={accept} onChange={(event) => upload(event, { path: section.key, role: section.role, multiple, kind })} />
+                </label>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      {legacyAssets.length > 0 && (
+        <section className="admin-media-bucket admin-media-legacy">
+          <div className="admin-media-bucket-heading"><div><h3>Existing project media</h3><p>Legacy uploads are kept and shown for this subcategory.</p></div></div>
+          <div className="admin-media-grid">
+            {legacyAssets.map(({ asset, index }) => <MediaCard key={asset.id || asset.url} asset={asset} onChange={(updated) => onChange({ ...media, gallery: media.gallery.map((item, itemIndex) => itemIndex === index ? updated : item) })} onRemove={() => onChange({ ...media, gallery: media.gallery.filter((_, itemIndex) => itemIndex !== index) })} />)}
+          </div>
+        </section>
+      )}
       {error && <p className="admin-error" role="alert">{error}</p>}
-    </section>
+    </div>
   );
 }
 
@@ -80,11 +120,11 @@ function MediaCard({ asset, onChange, onRemove }) {
     <article className="admin-media-card">
       {preview ? <img src={preview} alt={asset.alt || asset.label} loading="lazy" /> : <video src={asset.url} controls preload="metadata" />}
       <div className="admin-media-fields">
-        <input aria-label="Media label" value={asset.label || ""} onChange={(event) => onChange({ ...asset, label: event.target.value })} />
+        <input aria-label="Media label" value={asset.label || asset.kind || ""} onChange={(event) => onChange({ ...asset, label: event.target.value })} />
         <input aria-label="Image alternative text" placeholder="Alt text" value={asset.alt || ""} onChange={(event) => onChange({ ...asset, alt: event.target.value })} />
-        <small>{asset.role} · {asset.mediaType}</small>
+        <small>{asset.kind || asset.role} · {asset.mediaType}</small>
       </div>
-      <button type="button" aria-label={`Remove ${asset.label || "media"}`} onClick={onRemove}><Trash2 size={16} /></button>
+      <button type="button" aria-label={`Remove ${asset.label || asset.kind || "media"}`} onClick={onRemove}><Trash2 size={16} /></button>
     </article>
   );
 }

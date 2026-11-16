@@ -5,9 +5,15 @@ import "./CaseStudyShowcase.css";
 
 function createMediaItem(item, index) {
   const mediaType = item.mediaType || (item.type === "video" ? "video" : "image");
+  const roleLabel = String(item.role || item.type || "supporting").toLowerCase();
+  const roleKey = roleLabel.includes("mobile") ? "mobile"
+    : roleLabel.includes("tablet") ? "tablet"
+      : roleLabel.includes("desktop") ? "desktop"
+        : roleLabel.includes("mockup") ? "mockup"
+          : roleLabel.includes("cover") ? "cover" : item.type || "supporting";
   return {
     id: item.id || `supporting-${index + 1}`,
-    type: item.type || "supporting",
+    type: roleKey,
     mediaType,
     src: mediaType === "video" ? item.video || item.src : item.image || item.src,
     poster: item.poster || null,
@@ -121,9 +127,20 @@ export default function CaseStudyShowcase({ project }) {
   const supportingItems = mediaItems.slice(1);
   const currentAsset =
     mediaItems[transition?.index ?? displayedIndex] || mediaItems[0];
-  const isWebProject = project.category === "Web Development";
-  const isMotionProject = /motion|video/i.test(project.category);
-  const showcaseLayout = isWebProject ? "web" : isMotionProject ? "motion" : "graphic";
+  const service = project.service || project.category;
+  const subcategory = String(project.subcategory || "");
+  const subcategoryKey = subcategory.toLowerCase();
+  const isWebProject = service === "Web Development";
+  const isVideoProject = service === "Video Editing";
+  const isMotionProject = service === "Motion Graphics";
+  const showcaseKind = isWebProject ? "web"
+    : isVideoProject ? "video"
+      : isMotionProject ? "motion"
+        : subcategoryKey.includes("book") ? "book"
+          : subcategoryKey.includes("brand") || subcategoryKey.includes("logo") ? "brand"
+            : subcategoryKey.includes("social") ? "social"
+              : subcategoryKey.includes("packaging") ? "packaging" : "graphic";
+  const showcaseLayout = isWebProject ? "web" : isMotionProject || isVideoProject ? "motion" : "graphic";
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -266,7 +283,7 @@ export default function CaseStudyShowcase({ project }) {
 
   return (
     <section
-      className={`case-study-showcase case-study-showcase--${showcaseLayout}`}
+      className={`case-study-showcase case-study-showcase--${showcaseLayout} case-study-showcase--${showcaseKind}`}
       aria-labelledby="case-study-showcase-title"
     >
       <svg
@@ -369,7 +386,7 @@ export default function CaseStudyShowcase({ project }) {
           </div>
 
           <div className="case-study-showcase-caption">
-            <span>{project.category}</span>
+            <span>{subcategory || service}{project.duration ? ` · ${project.duration}` : ""}</span>
             <strong>{project.title}</strong>
           </div>
         </div>
