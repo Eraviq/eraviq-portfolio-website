@@ -7,64 +7,134 @@
  * - Future Admin Dashboard CRUD endpoints
  */
 
-import { projects } from "../data/projectsData";
 import { services } from "../data/servicesData";
 import { testimonials } from "../data/testimonialsData";
 import { studioConfig } from "../data/studioData";
 
-const USE_LOCAL_DATA = true; // Toggle to false when backend API is configured
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.eraviq.com/v1";
+const COLLECTION = "projects";
+const getConfiguredDatabase = async () => {
+  const { db, isFirebaseConfigured } = await import("../firebase/firebase");
+  if (!isFirebaseConfigured || !db) throw new Error("Firebase is not configured for project data.");
+  return db;
+};
+const normalizeCategory = (category) => category === "Brand Identity" ? "Branding" : category;
+const normalizeAdminStatus = (status) => String(status || "draft").toLowerCase() === "published" ? "published" : "draft";
+const fromFirestore = (snapshot) => {
+  const data = snapshot.data();
+  const media = data.media || {};
+  const gallery = media.gallery || [];
+  const main = media.main || media.cover;
+  return {
+    ...data,
+    id: snapshot.id,
+    category: normalizeCategory(data.category),
+    image: media.cover?.url || main?.url || "",
+    mainImage: main?.url || media.cover?.url || "",
+    mainMediaType: main?.mediaType || "image",
+    mainVideo: main?.mediaType === "video" ? main.url : undefined,
+    mainPoster: main?.thumbnailUrl || undefined,
+    showcaseImages: gallery.map((asset) => ({
+      ...asset,
+      image: asset.mediaType === "image" ? asset.url : undefined,
+      video: asset.mediaType === "video" ? asset.url : undefined,
+      poster: asset.thumbnailUrl || undefined,
+      src: asset.url,
+    })),
+    gallery: gallery.map((asset) => asset.url),
+    timeline: data.caseStudy?.timeline || "",
+    challenge: data.caseStudy?.challenge || "",
+    solution: data.caseStudy?.solution || "",
+    deliverables: data.caseStudy?.deliverables || [],
+    technologies: data.tools || [],
+    liveDemo: data.links?.liveUrl || null,
+    github: data.links?.githubUrl || null,
+    externalWebsite: data.links?.externalUrl || null,
+  };
+};
+
+export const projectService = {
+  async getProjects(category = "All") {
+    const [{ collection, getDocs, orderBy, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const constraints = [where("status", "==", "published"), orderBy("sortOrder", "asc")];
+    if (category !== "All") constraints.unshift(where("category", "==", category));
+    const result = await getDocs(query(collection(db, COLLECTION), ...constraints));
+    return result.docs.map(fromFirestore);
+  },
+  async getProjectBySlug(slug) {
+    const [{ collection, getDocs, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const result = await getDocs(query(collection(db, COLLECTION), where("slug", "==", slug), where("status", "==", "published")));
+    if (result.empty) throw new Error(`Project with slug "${slug}" not found`);
+    return fromFirestore(result.docs[0]);
+  },
+  async listAdminProjects() {
+    const [{ collection, getDocs, orderBy, query }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const result = await getDocs(query(collection(db, COLLECTION), orderBy("updatedAt", "desc")));
+    return result.docs.map((snapshot) => ({ ...fromFirestore(snapshot), status: normalizeAdminStatus(snapshot.data().status) }));
+  },
+  async getAdminProject(id) {
+    const [{ doc, getDoc }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const result = await getDoc(doc(db, COLLECTION, id));
+    if (!result.exists()) throw new Error("Project not found");
+    return { ...result.data(), id: result.id, category: normalizeCategory(result.data().category), status: normalizeAdminStatus(result.data().status) };
+  },
+  async slugExists(slug, excludeId) {
+    const [{ collection, getDocs, query, where }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const result = await getDocs(query(collection(db, COLLECTION), where("slug", "==", slug)));
+    return result.docs.some((snapshot) => snapshot.id !== excludeId);
+  },
+  async saveProject(project, id, uid) {
+    const [{ addDoc, collection, doc, serverTimestamp, updateDoc }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const fields = { ...project };
+    delete fields.id;
+    delete fields.createdAt;
+    delete fields.updatedAt;
+    const now = serverTimestamp();
+    const payload = {
+      ...fields,
+      category: normalizeCategory(fields.category),
+      status: normalizeAdminStatus(fields.status),
+      slug: fields.slug.trim(),
+      title: fields.title.trim(),
+      updatedAt: now,
+      updatedBy: uid,
+      ...(id ? {} : { createdAt: now, createdBy: uid }),
+    };
+    if (id) await updateDoc(doc(db, COLLECTION, id), payload);
+    else await addDoc(collection(db, COLLECTION), payload);
+  },
+  async deleteProject(id) {
+    const [{ deleteDoc, doc }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    await deleteDoc(doc(db, COLLECTION, id));
+  },
+};
 
 export const apiService = {
   /**
    * Fetch all portfolio projects (with optional category filter)
    */
   async getProjects(category = "All") {
-    if (USE_LOCAL_DATA) {
-      if (category === "All") return projects;
-      return projects.filter((p) => p.category === category);
-    }
-    const response = await fetch(`${API_BASE_URL}/projects?category=${encodeURIComponent(category)}`);
-    if (!response.ok) throw new Error("Failed to fetch projects");
-    return response.json();
+    return projectService.getProjects(category);
   },
 
   /**
    * Fetch a single project case study by slug
    */
   async getProjectBySlug(slug) {
-    if (USE_LOCAL_DATA) {
-      const match = projects.find((p) => p.slug === slug);
-      if (!match) throw new Error(`Project with slug "${slug}" not found`);
-      return match;
-    }
-    const response = await fetch(`${API_BASE_URL}/projects/${slug}`);
-    if (!response.ok) throw new Error("Failed to fetch project details");
-    return response.json();
+    return projectService.getProjectBySlug(slug);
   },
 
   /**
    * Fetch all studio services
    */
   async getServices() {
-    if (USE_LOCAL_DATA) {
-      return services;
-    }
-    const response = await fetch(`${API_BASE_URL}/services`);
-    if (!response.ok) throw new Error("Failed to fetch services");
-    return response.json();
+    return services;
   },
 
   /**
    * Fetch client testimonials and ratings
    */
   async getTestimonials() {
-    if (USE_LOCAL_DATA) {
-      return testimonials;
-    }
-    const response = await fetch(`${API_BASE_URL}/testimonials`);
-    if (!response.ok) throw new Error("Failed to fetch testimonials");
-    return response.json();
+    return testimonials;
   },
 
   /**

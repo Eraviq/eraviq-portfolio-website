@@ -1,19 +1,26 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import SectionHeader from "../components/ui/SectionHeader";
 import ProjectCard from "../components/ui/ProjectCard";
 import Button from "../components/ui/button";
 import sendWhatsAppMessage from "../utils/whatsapp";
-import { projects, projectCategories } from "../data/projectsData";
+import { projectCategories } from "../data/projectCategories";
+import { projectService } from "../services/api";
 import "./ProjectsPage.css";
 
 export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [projects, setProjects] = useState([]);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    projectService.getProjects().then(setProjects).catch(() => setLoadError("Projects are temporarily unavailable."));
+  }, []);
 
   const filteredProjects = useMemo(() => {
     if (selectedCategory === "All") return projects;
     return projects.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
+  }, [projects, selectedCategory]);
 
   return (
     <div className="projects-page-root">
@@ -56,6 +63,7 @@ export default function ProjectsPage() {
       <section className="projects-grid-section">
         <div className="page-container">
           <div className="projects-results-count">
+            {loadError && <span role="alert">{loadError} </span>}
             Showing <strong>{filteredProjects.length}</strong> {filteredProjects.length === 1 ? "project" : "projects"} in <span>{selectedCategory}</span>
           </div>
 

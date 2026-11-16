@@ -10,15 +10,20 @@ import SectionHeader from "./ui/SectionHeader";
 import ProjectCard from "./ui/ProjectCard";
 import Button from "./ui/button";
 import sendWhatsAppMessage from "../utils/whatsapp";
-import { projects } from "../data/projectsData";
+import { projectService } from "../services/api";
 import "./work-section.css";
 
 export function WorkSection({ workRef }) {
+  const [projects, setProjects] = useState([]);
   const [thumb, setThumb] = useState(null);
   const [featuredSwiper, setFeaturedSwiper] = useState(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const featuredProjects = projects.filter((p) => p.featured);
   const additionalProjects = projects.filter((p) => !p.featured).slice(0, 4);
+
+  useEffect(() => {
+    projectService.getProjects().then(setProjects).catch(() => setProjects([]));
+  }, []);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");

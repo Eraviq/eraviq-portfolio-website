@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && hasAdminRole(request.auth.uid);
+    }
+
+    function hasAdminRole(uid) {
+      let adminPath = /databases/$(database)/documents/admins/$(uid);
+      return exists(adminPath) && adminRecordHasAdminRole(adminPath);
+    }
+
+    function adminRecordHasAdminRole(adminPath) {
+      let adminData = get(adminPath).data;
+      return (adminData.get('role', '') == 'admin' && adminData.get('enabled', true) == true)
+        || (adminData.get('role', '') == '' && adminData.get('enabled', false) == true);
+    }
+
+    match /projects/{projectId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.title is string
+        && request.resource.data.slug is string
+        && request.resource.data.category in ['Graphic Design', 'Branding', 'Web Development', 'Video Editing', 'Motion Graphics'];
+      allow update: if isAdmin()
+        && request.resource.data.title is string
+        && request.resource.data.slug is string
+        && request.resource.data.category in ['Graphic Design', 'Branding', 'Web Development', 'Video Editing', 'Motion Graphics'];
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

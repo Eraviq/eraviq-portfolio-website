@@ -1,4 +1,5 @@
 import { useParams, Link, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -15,22 +16,32 @@ import Button from "../components/ui/button";
 import ProjectCard from "../components/ui/ProjectCard";
 import CaseStudyShowcase from "../components/ui/CaseStudyShowcase";
 import sendWhatsAppMessage from "../utils/whatsapp";
-import { projects } from "../data/projectsData";
+import { projectService } from "../services/api";
 import "./ProjectDetailPage.css";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
-  const project = projects.find((p) => p.slug === slug);
+  const [detail, setDetail] = useState({ slug: null, project: null, relatedProjects: [], notFound: false });
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([projectService.getProjectBySlug(slug), projectService.getProjects()])
+      .then(([selected, all]) => {
+        if (!active) return;
+        setDetail({ slug, project: selected, relatedProjects: all.filter((item) => item.slug !== selected.slug).slice(0, 3), notFound: false });
+      })
+      .catch(() => { if (active) setDetail({ slug, project: null, relatedProjects: [], notFound: true }); });
+    return () => { active = false; };
+  }, [slug]);
+
+  const project = detail.slug === slug ? detail.project : null;
+  const relatedProjects = detail.slug === slug ? detail.relatedProjects : [];
 
   // If project slug not found, redirect to projects index
-  if (!project) {
+  if (detail.slug === slug && detail.notFound) {
     return <Navigate to="/projects" replace />;
   }
-
-  // Related projects in the same category or other featured works
-  const relatedProjects = projects
-    .filter((p) => p.slug !== project.slug)
-    .slice(0, 3);
+  if (!project) return <div className="project-detail-loading" aria-live="polite">Loading case study…</div>;
 
   const handleInquireSimilar = () => {
     sendWhatsAppMessage(

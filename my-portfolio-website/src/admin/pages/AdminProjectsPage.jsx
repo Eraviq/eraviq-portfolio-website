@@ -1,0 +1,29 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Plus, ExternalLink } from "lucide-react";
+import { projectService } from "../../services/api";
+import "../styles/admin.css";
+
+export default function AdminProjectsPage() {
+  const [projects, setProjects] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    projectService.listAdminProjects()
+      .then((items) => { if (active) setProjects(items); })
+      .catch(() => { if (active) setError("Could not load projects. Check Firestore rules and indexes."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+  return <section>
+    <div className="admin-page-heading"><div><p className="admin-eyebrow">CONTENT MANAGEMENT</p><h1>Projects</h1><p>Manage published work and drafts.</p></div><Link className="admin-primary admin-button-link" to="/admin/projects/new"><Plus size={17}/> New project</Link></div>
+    {error && <p className="admin-error" role="alert">{error}</p>}
+    {loading ? <div className="admin-inline-loading" role="status"><span className="admin-loading-spinner" aria-hidden="true"/> Loading projects…</div> : projects.length ? <div className="admin-project-table"><div className="admin-table-head"><span>Project</span><span>Category</span><span>Status</span><span>Featured</span><span /></div>
+      {projects.map((project) => <article className="admin-table-row" key={project.id}>
+        <div className="admin-project-name">{project.image && <img src={project.image} alt=""/>}<span><strong>{project.title}</strong><small>{project.slug}</small></span></div>
+        <span>{project.category}</span><span><i className={`admin-status ${project.status}`}/>{project.status}</span><span>{project.featured ? "Yes" : "No"}</span>
+        <Link className="admin-edit-link" to={`/admin/projects/${project.id}`}>Edit <ExternalLink size={14}/></Link>
+      </article>)}</div> : !error && <div className="admin-empty"><h2>No projects yet</h2><p>Create a project, then publish it to make it visible on the portfolio.</p><Link className="admin-primary admin-button-link" to="/admin/projects/new"><Plus size={17}/> Create project</Link></div>}
+  </section>;
+}

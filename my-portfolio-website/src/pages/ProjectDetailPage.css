@@ -570,3 +570,4 @@
     transition: none;
   }
 }
+.project-detail-loading{min-height:45vh;display:grid;place-items:center;color:#777;font-size:14px}
