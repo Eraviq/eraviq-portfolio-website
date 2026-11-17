@@ -568,3 +568,217 @@
   margin: 0;
   padding-left: 20px;
 }
+
+/* Supporting gallery interactions and adaptive creative collage. */
+.case-study-showcase-support--collage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(126px, 1fr);
+  max-height: none;
+  gap: 12px;
+  overflow: visible;
+  padding: 1px;
+}
+.case-study-showcase-support--collage[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.case-study-showcase-support--collage[data-count="3"] .case-study-showcase-support-card:first-child {
+  grid-row: span 2;
+}
+.case-study-showcase-support-card {
+  min-height: 0;
+  isolation: isolate;
+}
+.case-study-showcase-support-select {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: inherit;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.case-study-showcase-support-select[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 22px rgba(245, 158, 11, 0.2);
+}
+.case-study-showcase-support-select[aria-pressed="true"] .case-study-showcase-support-image > img {
+  transform: scale(1.025);
+}
+.case-study-showcase-support-select:focus-visible,
+.case-study-showcase-support-expand:focus-visible,
+.case-study-showcase-more:focus-visible,
+.case-study-lightbox button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.case-study-showcase-support-expand {
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(9, 10, 15, 0.64);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+.case-study-showcase-support-card:hover .case-study-showcase-support-expand,
+.case-study-showcase-support-expand:focus-visible {
+  opacity: 1;
+}
+.case-study-showcase-support-expand:hover {
+  background: var(--accent);
+  color: #101117;
+}
+.case-study-showcase-support--collage .case-study-showcase-support-image > img {
+  padding: 8px;
+  object-fit: contain;
+}
+.case-study-showcase-support--collage .case-study-showcase-support-copy {
+  padding: 9px 10px 10px;
+}
+.case-study-showcase-support--collage .case-study-showcase-support-arrow {
+  margin-right: 10px;
+}
+.case-study-showcase-more {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgba(8, 9, 13, 0.72);
+  backdrop-filter: blur(5px);
+  color: #fff;
+  cursor: pointer;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  transition: background-color 180ms ease;
+}
+.case-study-showcase-more:hover {
+  background: rgba(8, 9, 13, 0.55);
+}
+.case-study-lightbox {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(10px, 3vw, 36px);
+  padding: clamp(16px, 4vw, 48px);
+  background: rgba(5, 6, 9, 0.96);
+  animation: case-study-lightbox-in 180ms ease-out both;
+}
+.case-study-lightbox-content {
+  display: grid;
+  width: min(100%, 1200px);
+  height: min(82vh, 900px);
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  animation: case-study-lightbox-image-in 220ms ease-out both;
+}
+.case-study-lightbox-content img,
+.case-study-lightbox-content video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.case-study-lightbox-content p {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.85rem;
+}
+.case-study-lightbox-content p span {
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+}
+.case-study-lightbox button {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.case-study-lightbox button:hover {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.18);
+}
+.case-study-lightbox .case-study-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+@keyframes case-study-lightbox-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes case-study-lightbox-image-in {
+  from { opacity: 0.65; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 760px) {
+  .case-study-showcase-support--collage {
+    grid-auto-rows: clamp(130px, 38vw, 190px);
+  }
+  .case-study-showcase-support--collage[data-count="1"] {
+    grid-auto-rows: clamp(190px, 58vw, 280px);
+  }
+  .case-study-showcase-support-expand {
+    width: 36px;
+    height: 36px;
+    opacity: 1;
+  }
+  .case-study-lightbox {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: 8px;
+    padding: 64px 10px 18px;
+  }
+  .case-study-lightbox-content {
+    height: min(78vh, 780px);
+  }
+  .case-study-lightbox button {
+    width: 38px;
+    height: 38px;
+  }
+  .case-study-lightbox .case-study-lightbox-close {
+    top: 12px;
+    right: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-study-lightbox,
+  .case-study-lightbox-content {
+    animation: none;
+  }
+}

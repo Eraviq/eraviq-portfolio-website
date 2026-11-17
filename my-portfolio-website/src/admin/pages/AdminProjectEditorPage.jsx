@@ -124,7 +124,7 @@ export default function AdminProjectEditorPage() {
     const definition = FIELD_DEFINITIONS[field];
     const label = field === "tools" ? formConfig.toolsLabel : definition.label;
     const value = readPath(project, definition.path);
-    const className = definition.wide ? `span-2 admin-field-full-row${field === "videoUrl" ? " admin-video-url-field" : ""}` : "";
+    const className = `${definition.wide ? `span-2 admin-field-full-row${field === "videoUrl" ? " admin-video-url-field" : ""}` : ""} admin-field-${field}`.trim();
     const commonProps = {
       required: Boolean(definition.required),
       maxLength: definition.maxLength,

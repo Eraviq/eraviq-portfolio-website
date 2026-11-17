@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Image as ImageIcon, Play, Video } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2, Play, Video, X } from "lucide-react";
 import gsap from "gsap";
 import "./CaseStudyShowcase.css";
 
@@ -80,6 +80,7 @@ export default function CaseStudyShowcase({ project }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [displayedIndex, setDisplayedIndex] = useState(0);
   const [transition, setTransition] = useState(null);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
@@ -88,6 +89,8 @@ export default function CaseStudyShowcase({ project }) {
   const incomingRef = useRef(null);
   const baseRef = useRef(null);
   const displacementRef = useRef(null);
+  const touchStartX = useRef(null);
+  const moveLightboxRef = useRef(null);
   const reactId = useId();
   const filterId = `case-study-liquid-${reactId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
@@ -125,12 +128,15 @@ export default function CaseStudyShowcase({ project }) {
   }, [project]);
 
   const supportingItems = mediaItems.slice(1);
+  const defaultIndex = Math.max(0, mediaItems.findIndex((asset) => asset.mediaType === "video"));
   const currentAsset =
     mediaItems[transition?.index ?? displayedIndex] || mediaItems[0];
   const service = project.service || project.category;
   const subcategory = String(project.subcategory || "");
   const subcategoryKey = subcategory.toLowerCase();
   const isWebProject = service === "Web Development";
+  const visibleSupportingItems = isWebProject ? supportingItems : supportingItems.slice(0, 4);
+  const hasMoreSupportingItems = !isWebProject && supportingItems.length > 4;
   const isVideoProject = service === "Video Editing";
   const isMotionProject = service === "Motion Graphics";
   const showcaseKind = isWebProject ? "web"
@@ -141,6 +147,14 @@ export default function CaseStudyShowcase({ project }) {
             : subcategoryKey.includes("social") ? "social"
               : subcategoryKey.includes("packaging") ? "packaging" : "graphic";
   const showcaseLayout = isWebProject ? "web" : isMotionProject || isVideoProject ? "motion" : "graphic";
+
+  useEffect(() => {
+    timelineRef.current?.kill();
+    setSelectedIndex(defaultIndex);
+    setDisplayedIndex(defaultIndex);
+    setTransition(null);
+    setLightboxIndex(null);
+  }, [mediaItems, defaultIndex]);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -243,10 +257,35 @@ export default function CaseStudyShowcase({ project }) {
     };
   }, [filterId, prefersReducedMotion, transition]);
 
-  const selectAsset = (index) => {
-    if (index === selectedIndex && index === displayedIndex) return;
-    beginTransition(index, "select");
+  const selectAsset = (index, allowDeselect = true) => {
+    const nextIndex = allowDeselect && index === selectedIndex && index !== defaultIndex ? defaultIndex : index;
+    if (nextIndex === selectedIndex && nextIndex === displayedIndex) return;
+    beginTransition(nextIndex, "select");
   };
+
+  const moveLightbox = (direction) => {
+    if (lightboxIndex === null || supportingItems.length === 0) return;
+    const next = (lightboxIndex + direction + supportingItems.length) % supportingItems.length;
+    selectAsset(next + 1, false);
+    setLightboxIndex(next);
+  };
+  moveLightboxRef.current = moveLightbox;
+
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setLightboxIndex(null);
+      if (event.key === "ArrowLeft") moveLightboxRef.current?.(-1);
+      if (event.key === "ArrowRight") moveLightboxRef.current?.(1);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [lightboxIndex, supportingItems.length]);
 
   const previewAsset = (index, event) => {
     if (
@@ -393,12 +432,13 @@ export default function CaseStudyShowcase({ project }) {
 
         {supportingItems.length > 0 && (
           <div
-            className="case-study-showcase-support"
+            className={`case-study-showcase-support${isWebProject ? "" : " case-study-showcase-support--collage"}`}
+            data-count={Math.min(supportingItems.length, 4)}
             role="group"
             aria-label={`Supporting media for ${project.title}`}
             onPointerLeave={restoreSelectedAsset}
           >
-            {supportingItems.map((asset, index) => {
+            {visibleSupportingItems.map((asset, index) => {
               const mediaIndex = index + 1;
               const preview =
                 asset.thumbnail ||
@@ -406,46 +446,96 @@ export default function CaseStudyShowcase({ project }) {
                 (asset.mediaType === "image" ? asset.src : null);
 
               return (
-                <button
-                  type="button"
+                <article
                   key={asset.id}
                   className="case-study-showcase-support-card"
                   data-role={asset.type}
                   data-media-type={asset.mediaType}
-                  aria-label={`Show ${asset.label} for ${project.title}`}
-                  aria-pressed={selectedIndex === mediaIndex}
-                  onPointerEnter={(event) => previewAsset(mediaIndex, event)}
-                  onClick={() => selectAsset(mediaIndex)}
                 >
-                  <span className="case-study-showcase-support-image">
-                    {preview ? (
-                      <img src={preview} alt="" aria-hidden="true" loading="lazy" />
-                    ) : (
-                      <span className="case-study-support-placeholder" aria-hidden="true">
-                        <Video size={20} />
-                      </span>
-                    )}
-                    {asset.mediaType === "video" && (
-                      <span className="case-study-support-play" aria-hidden="true">
-                        <Play size={14} fill="currentColor" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="case-study-showcase-support-copy">
-                    <span className="case-study-showcase-support-label">{asset.label}</span>
-                    <small>{asset.mediaType === "video" ? "Video preview" : "Image"}</small>
-                  </span>
-                  <ArrowUpRight
-                    className="case-study-showcase-support-arrow"
-                    size={16}
-                    aria-hidden="true"
-                  />
-                </button>
+                  <button
+                    type="button"
+                    className="case-study-showcase-support-select"
+                    aria-label={`${selectedIndex === mediaIndex ? "Deselect" : "Show"} ${asset.label} for ${project.title}`}
+                    aria-pressed={selectedIndex === mediaIndex}
+                    onPointerEnter={(event) => previewAsset(mediaIndex, event)}
+                    onClick={() => selectAsset(mediaIndex)}
+                  >
+                    <span className="case-study-showcase-support-image">
+                      {preview ? (
+                        <img src={preview} alt="" aria-hidden="true" loading="lazy" />
+                      ) : (
+                        <span className="case-study-support-placeholder" aria-hidden="true">
+                          <Video size={20} />
+                        </span>
+                      )}
+                      {asset.mediaType === "video" && (
+                        <span className="case-study-support-play" aria-hidden="true">
+                          <Play size={14} fill="currentColor" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="case-study-showcase-support-copy">
+                      <span className="case-study-showcase-support-label">{asset.label}</span>
+                      <small>{asset.mediaType === "video" ? "Video preview" : "Image"}</small>
+                    </span>
+                    <ArrowUpRight
+                      className="case-study-showcase-support-arrow"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    className="case-study-showcase-support-expand"
+                    aria-label={`Open ${asset.label} in fullscreen gallery`}
+                    onClick={() => { selectAsset(mediaIndex, false); setLightboxIndex(index); }}
+                  >
+                    <Maximize2 size={15} aria-hidden="true" />
+                  </button>
+                  {hasMoreSupportingItems && index === 3 && (
+                    <button
+                      type="button"
+                      className="case-study-showcase-more"
+                      aria-label={`Open all ${supportingItems.length} supporting images`}
+                      onClick={() => { selectAsset(mediaIndex, false); setLightboxIndex(index); }}
+                    >
+                      +{supportingItems.length - 3} More
+                    </button>
+                  )}
+                </article>
               );
             })}
           </div>
         )}
       </div>
+      {lightboxIndex !== null && supportingItems[lightboxIndex] && (
+        <div
+          className="case-study-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.title} media gallery`}
+          onClick={(event) => { if (event.target === event.currentTarget) setLightboxIndex(null); }}
+          onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+          onTouchEnd={(event) => {
+            if (touchStartX.current === null) return;
+            const delta = event.changedTouches[0]?.clientX - touchStartX.current;
+            if (Math.abs(delta) > 45) moveLightbox(delta < 0 ? 1 : -1);
+            touchStartX.current = null;
+          }}
+        >
+          <button className="case-study-lightbox-close" type="button" aria-label="Close gallery" onClick={() => setLightboxIndex(null)}><X size={22} /></button>
+          <button className="case-study-lightbox-nav case-study-lightbox-prev" type="button" aria-label="Previous image" onClick={() => moveLightbox(-1)}><ChevronLeft size={26} /></button>
+          <div className="case-study-lightbox-content" key={supportingItems[lightboxIndex].id}>
+            {supportingItems[lightboxIndex].mediaType === "video" ? (
+              <video src={supportingItems[lightboxIndex].src} poster={supportingItems[lightboxIndex].poster || supportingItems[lightboxIndex].thumbnail || undefined} controls autoPlay playsInline />
+            ) : (
+              <img src={supportingItems[lightboxIndex].src} alt={supportingItems[lightboxIndex].alt} />
+            )}
+            <p>{supportingItems[lightboxIndex].label} <span>{lightboxIndex + 1} / {supportingItems.length}</span></p>
+          </div>
+          <button className="case-study-lightbox-nav case-study-lightbox-next" type="button" aria-label="Next image" onClick={() => moveLightbox(1)}><ChevronRight size={26} /></button>
+        </div>
+      )}
     </section>
   );
 }
