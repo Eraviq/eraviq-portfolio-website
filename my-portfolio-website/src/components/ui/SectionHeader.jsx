@@ -13,7 +13,8 @@ export default function SectionHeader({
     <div className={`section-header-block text-${align} ${className}`}>
       {badge && <span className="section-badge">{badge}</span>}
       <h2 className="section-heading">
-        {titlePrefix} {titleAccent && <span className="accent">{titleAccent}</span>}{" "}
+        {titlePrefix}{" "}
+        {titleAccent && <span className="accent">{titleAccent}</span>}{" "}
         {titleSuffix}
       </h2>
       {description && <p className="section-lead-text">{description}</p>}

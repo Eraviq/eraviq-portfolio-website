@@ -79,6 +79,7 @@
   letter-spacing: 0.08em;
   color: var(--text-subtle);
   font-weight: 700;
+  text-align: left;
 }
 
 .method-value,
@@ -120,6 +121,7 @@
   margin-bottom: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-align: left;
 }
 
 .lines-list {
@@ -154,6 +156,9 @@
     grid-template-columns: 1fr;
     gap: 32px;
   }
+  .contact-info-panel {
+    text-align: center;
+  }
 }
 
 @media (max-width: 600px) {
@@ -177,4 +182,3 @@
     padding: 60px 12px;
   }
 }
-

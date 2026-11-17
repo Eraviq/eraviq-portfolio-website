@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
 import { Reveal } from "../hooks/reveal";
-import { Palette, Code, Layers, Sparkles, Film, ArrowUpRight } from "lucide-react";
+import {
+  Palette,
+  Code,
+  Layers,
+  Sparkles,
+  Film,
+  ArrowUpRight,
+} from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
 import { studioMetrics } from "../data/testimonialsData";
 import "./about-section.css";
@@ -40,7 +47,11 @@ const disciplines = [
 
 export function AboutSection({ aboutRef }) {
   return (
-    <section className="about-section" ref={aboutRef} aria-label="About ERAVIQ Studio">
+    <section
+      className="about-section"
+      ref={aboutRef}
+      aria-label="About ERAVIQ Studio"
+    >
       <Reveal animation="animate-slide-up" threshold={0.15}>
         <SectionHeader
           badge="OUR PHILOSOPHY"
@@ -57,10 +68,11 @@ export function AboutSection({ aboutRef }) {
           <div className="story-content">
             <h3>Crafting Distinction Since 2021</h3>
             <p>
-              Led by Creative Director Clement Timothy, <strong>ERAVIQ</strong> unites artistic
-              audacity with technical excellence. We operate as agile creative partners for forward-thinking
-              founders, fast-scaling startups, and modern businesses who understand that strong visual culture
-              is a primary competitive advantage.
+              Led by Creative Director Clement Timothy, <strong>ERAVIQ</strong>{" "}
+              unites artistic audacity with technical excellence. We operate as
+              agile creative partners for forward-thinking founders,
+              fast-scaling startups, and modern businesses who understand that
+              strong visual culture is a primary competitive advantage.
             </p>
             <div className="story-cta-row">
               <Link to="/about" className="link-story-more">

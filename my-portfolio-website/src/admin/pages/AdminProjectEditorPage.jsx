@@ -4,7 +4,7 @@ import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { projectService } from "../../services/api";
 import { PROJECT_CATEGORIES, PROJECT_FORM_CONFIG } from "../config/projectFormConfig";
 import { useAdminAuth } from "../hooks/useAdminAuth";
-import ProjectMediaManager from "../components/ProjectMediaManager";
+import ProjectMediaManager, { ProjectExistingMedia } from "../components/ProjectMediaManager";
 import "../styles/admin.css";
 
 const emptyProject = () => ({
@@ -43,7 +43,7 @@ const FIELD_DEFINITIONS = {
   description: { label: "Description", path: "description", type: "textarea", required: true, maxLength: 1000, wide: true },
   services: { label: "Services", path: "services", type: "list", hint: "Separate values with commas" },
   tags: { label: "Tags", path: "tags", type: "list", hint: "Separate values with commas" },
-  tools: { label: "Tools / technologies", path: "tools", type: "list", hint: "Separate values with commas" },
+  tools: { label: "Tools / technologies", path: "tools", type: "list", hint: "Separate values with commas", wide: true },
   features: { label: "Features", path: "features", type: "list", hint: "Separate values with commas" },
   brandColors: { label: "Brand colours", path: "brandColors", type: "list", hint: "Hex values or names, separated by commas" },
   typography: { label: "Typography", path: "typography", type: "list", hint: "Font families, separated by commas" },
@@ -51,7 +51,7 @@ const FIELD_DEFINITIONS = {
   duration: { label: "Duration", path: "duration", type: "text", placeholder: "e.g. 01:45" },
   liveUrl: { label: "Website URL", path: "links.liveUrl", type: "url", placeholder: "https://" },
   githubUrl: { label: "GitHub URL", path: "links.githubUrl", type: "url", placeholder: "https://" },
-  videoUrl: { label: "Video URL (optional upload alternative)", path: "links.videoUrl", type: "url", placeholder: "https://" },
+  videoUrl: { label: "Video URL (optional upload alternative)", path: "links.videoUrl", type: "url", placeholder: "https://", wide: true },
   challenge: { label: "Challenge", path: "caseStudy.challenge", type: "textarea", wide: true },
   solution: { label: "Solution", path: "caseStudy.solution", type: "textarea", wide: true },
   deliverables: { label: "Deliverables", path: "caseStudy.deliverables", type: "list", hint: "Separate values with commas", wide: true },
@@ -124,7 +124,7 @@ export default function AdminProjectEditorPage() {
     const definition = FIELD_DEFINITIONS[field];
     const label = field === "tools" ? formConfig.toolsLabel : definition.label;
     const value = readPath(project, definition.path);
-    const className = definition.wide ? "span-2" : "";
+    const className = definition.wide ? `span-2 admin-field-full-row${field === "videoUrl" ? " admin-video-url-field" : ""}` : "";
     const commonProps = {
       required: Boolean(definition.required),
       maxLength: definition.maxLength,
@@ -234,11 +234,11 @@ export default function AdminProjectEditorPage() {
               </section>
             ))}
           </div>
-          <section className="admin-form-section admin-project-form-media">
-            <h2>Add Project Media</h2>
+          <section className="admin-project-form-media">
             <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
           </section>
         </div>
+        <ProjectExistingMedia media={project.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
         <section className="admin-form-section admin-project-publishing">
           <h2>Publishing</h2>
           <div className="admin-form-grid">

@@ -32,7 +32,11 @@ export function ContactSection({ contactRef }) {
   ];
 
   return (
-    <section className="contact-section" ref={contactRef} aria-label="Contact ERAVIQ Studio">
+    <section
+      className="contact-section"
+      ref={contactRef}
+      aria-label="Contact ERAVIQ Studio"
+    >
       <div className="contact-cont">
         <Reveal animation="animate-slide-up" threshold={0.08}>
           <SectionHeader
@@ -51,9 +55,10 @@ export function ContactSection({ contactRef }) {
               <div className="panel-narrative">
                 <h3>Collaborate With ERAVIQ</h3>
                 <p>
-                  We accept select client engagements each quarter to ensure senior-level
-                  creative focus on every deliverable. Let's schedule a call to review your scope,
-                  timeline, and deliverables.
+                  We accept select client engagements each quarter to ensure
+                  senior-level creative focus on every deliverable. Let's
+                  schedule a call to review your scope, timeline, and
+                  deliverables.
                 </p>
               </div>
 
@@ -93,7 +98,11 @@ export function ContactSection({ contactRef }) {
                 <h4>Direct Phone Lines</h4>
                 <div className="lines-list">
                   {studioConfig.phoneNumbers.map((p, idx) => (
-                    <a key={idx} href={`tel:${p.number}`} className="direct-phone-link">
+                    <a
+                      key={idx}
+                      href={`tel:${p.number}`}
+                      className="direct-phone-link"
+                    >
                       <Phone size={14} />
                       <span>{p.display}</span>
                     </a>

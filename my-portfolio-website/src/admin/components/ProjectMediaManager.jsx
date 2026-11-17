@@ -53,29 +53,28 @@ export default function ProjectMediaManager({ media, category, subcategory, medi
     onChange(writePath(media, path, next));
   };
 
-  const legacyAssets = (media.gallery || [])
-    .map((asset, index) => ({ asset, index }));
   const primaryAccept = mediaConfig.allowPrimaryVideo ? `${IMAGE_TYPES},video/mp4,video/webm,video/quicktime` : IMAGE_TYPES;
 
   return (
     <div className="admin-project-media">
-      <p className="admin-help">{category} · {subcategory}. Upload fields are tailored to this subcategory; other media is retained if you switch.</p>
-
-      <div className="admin-media-primary-grid">
-        {primary && <MediaCard asset={primary} onChange={(updated) => updateAt(mediaConfig.primaryKey, 0, false, updated)} onRemove={() => removeAt(mediaConfig.primaryKey, 0, false)} />}
-        {thumbnail && <MediaCard asset={thumbnail} onChange={(updated) => onChange({ ...media, thumbnail: updated })} onRemove={() => onChange({ ...media, thumbnail: null })} />}
-      </div>
-
-      <div className="admin-media-upload-row">
-        <label className="admin-cover-upload">
-          <span>{primary ? `Replace ${mediaConfig.coverLabel.toLowerCase()}` : `Add ${mediaConfig.coverLabel.toLowerCase()}`} <small>{mediaConfig.primaryRequired ? "Required before publishing." : "Optional primary artwork / poster."}</small></span>
-          <input disabled={busy} type="file" accept={primaryAccept} onChange={(event) => upload(event, { path: mediaConfig.primaryKey, role: "Main artwork / preview" })} />
-        </label>
-        <label className="admin-cover-upload">
-          <span>{thumbnail ? "Replace thumbnail" : "Add thumbnail"} <small>Optional image used for project previews.</small></span>
-          <input disabled={busy} type="file" accept={IMAGE_TYPES} onChange={(event) => upload(event, { path: "thumbnail", role: "Thumbnail" })} />
-        </label>
-      </div>
+      <section className="admin-form-section admin-media-base-card">
+        <h2>Add Project Media</h2>
+        <p className="admin-help">{category} · {subcategory}. Upload fields are tailored to this subcategory; other media is retained if you switch.</p>
+        <div className="admin-media-primary-grid">
+          {primary && <MediaCard asset={primary} onChange={(updated) => updateAt(mediaConfig.primaryKey, 0, false, updated)} onRemove={() => removeAt(mediaConfig.primaryKey, 0, false)} />}
+          {thumbnail && <MediaCard asset={thumbnail} onChange={(updated) => onChange({ ...media, thumbnail: updated })} onRemove={() => onChange({ ...media, thumbnail: null })} />}
+        </div>
+        <div className="admin-media-upload-row">
+          <label className="admin-cover-upload">
+            <span>{primary ? `Replace ${mediaConfig.coverLabel.toLowerCase()}` : `Add ${mediaConfig.coverLabel.toLowerCase()}`} <small>{mediaConfig.primaryRequired ? "Required before publishing." : "Optional primary artwork / poster."}</small></span>
+            <input disabled={busy} type="file" accept={primaryAccept} onChange={(event) => upload(event, { path: mediaConfig.primaryKey, role: "Main artwork / preview" })} />
+          </label>
+          <label className="admin-cover-upload">
+            <span>{thumbnail ? "Replace thumbnail" : "Add thumbnail"} <small>Optional image used for project previews.</small></span>
+            <input disabled={busy} type="file" accept={IMAGE_TYPES} onChange={(event) => upload(event, { path: "thumbnail", role: "Thumbnail" })} />
+          </label>
+        </div>
+      </section>
 
       <div className="admin-media-section-grid">
         {mediaConfig.sections.map((section) => {
@@ -101,16 +100,23 @@ export default function ProjectMediaManager({ media, category, subcategory, medi
         })}
       </div>
 
-      {legacyAssets.length > 0 && (
-        <section className="admin-media-bucket admin-media-legacy">
-          <div className="admin-media-bucket-heading"><div><h3>Existing project media</h3><p>Legacy uploads are kept and shown for this subcategory.</p></div></div>
-          <div className="admin-media-grid">
-            {legacyAssets.map(({ asset, index }) => <MediaCard key={asset.id || asset.url} asset={asset} onChange={(updated) => onChange({ ...media, gallery: media.gallery.map((item, itemIndex) => itemIndex === index ? updated : item) })} onRemove={() => onChange({ ...media, gallery: media.gallery.filter((_, itemIndex) => itemIndex !== index) })} />)}
-          </div>
-        </section>
-      )}
       {error && <p className="admin-error" role="alert">{error}</p>}
     </div>
+  );
+}
+
+export function ProjectExistingMedia({ media, onChange }) {
+  const assets = (media.gallery || []).map((asset, index) => ({ asset, index }));
+
+  if (!assets.length) return null;
+
+  return (
+    <section className="admin-media-bucket admin-media-legacy admin-project-existing-media">
+      <div className="admin-media-bucket-heading"><div><h3>Existing project media</h3><p>Legacy uploads are kept and shown for this subcategory.</p></div></div>
+      <div className="admin-media-grid">
+        {assets.map(({ asset, index }) => <MediaCard key={asset.id || asset.url} asset={asset} onChange={(updated) => onChange({ ...media, gallery: media.gallery.map((item, itemIndex) => itemIndex === index ? updated : item) })} onRemove={() => onChange({ ...media, gallery: media.gallery.filter((_, itemIndex) => itemIndex !== index) })} />)}
+      </div>
+    </section>
   );
 }
 

@@ -31,12 +31,13 @@ export function HeroSection({ onScrollClick }) {
         <div className="right-hero-info animate-fade-in">
           <div className="right-hero-info-text">
             <div className="hero-studio-badge">
-              <Sparkles size={14} className="badge-icon" />
+              {/* <Sparkles size={14} className="badge-icon" /> */}
               <span>Independent Creative Studio</span>
             </div>
 
             <h1 className="hero-main-title">
-              Shaping iconic brands through <span className="h1-accent">vision</span> & motion.
+              Shaping iconic brands through{" "}
+              <span className="h1-accent">vision</span> & motion.
             </h1>
 
             <span className="prof-subheading-text">
@@ -44,9 +45,10 @@ export function HeroSection({ onScrollClick }) {
             </span>
 
             <p className="hero-description">
-              Welcome to <span>{studioConfig.name}</span>. We partner with ambitious leaders and
-              disruptive brands to engineer captivating identities, high-performance web experiences,
-              and cinematic video storytelling.
+              Welcome to <span>{studioConfig.name}</span>. We partner with
+              ambitious leaders and disruptive brands to engineer captivating
+              identities, high-performance web experiences, and cinematic video
+              storytelling.
             </p>
 
             <div className="btn-flex">
