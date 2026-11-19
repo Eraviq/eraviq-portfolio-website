@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Trash2, Upload } from "lucide-react";
 import { uploadMedia } from "../services/cloudinaryService";
-import { projectService } from "../../services/api";
 import AsyncImage from "../../components/ui/AsyncImage";
 
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/gif";
@@ -11,11 +10,10 @@ const writePath = (object, path, value) => {
   return rest.length ? { ...object, [key]: writePath(object[key] || {}, rest.join("."), value) } : { ...object, [key]: value };
 };
 
-export default function ProjectMediaManager({ media, category, subcategory, mediaConfig, projectId, onChange }) {
+export default function ProjectMediaManager({ media, category, subcategory, mediaConfig, onChange }) {
   const [uploading, setUploading] = useState({});
   const [error, setError] = useState("");
   const [kindSelections, setKindSelections] = useState({});
-  const [removingReferences, setRemovingReferences] = useState({});
   const mediaRef = useRef(media);
   mediaRef.current = media;
   const primary = readPath(media, mediaConfig.primaryKey) || media.main || media.cover;
@@ -64,36 +62,6 @@ export default function ProjectMediaManager({ media, category, subcategory, medi
   };
 
   const primaryAccept = mediaConfig.allowPrimaryVideo ? `${IMAGE_TYPES},video/mp4,video/webm,video/quicktime` : IMAGE_TYPES;
-  const videoReferences = Array.isArray(media.videoReferences) ? media.videoReferences : [];
-  const updateVideoReferences = (next) => {
-    const updated = { ...mediaRef.current, videoReferences: next };
-    mediaRef.current = updated;
-    onChange(updated);
-  };
-  const addVideoReference = () => {
-    if (videoReferences.length >= 3) return;
-    const id = globalThis.crypto?.randomUUID?.() || `video-reference-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    updateVideoReferences([...videoReferences, { id, url: "", title: "", description: "", thumbnail: "" }]);
-  };
-  const removeVideoReference = async (reference, index) => {
-    const key = reference.id || reference.url || String(index);
-    setRemovingReferences((current) => ({ ...current, [key]: true }));
-    setError("");
-    try {
-      if (projectId) await projectService.deleteVideoReference(projectId, reference);
-      let removed = false;
-      const latestReferences = Array.isArray(mediaRef.current.videoReferences) ? mediaRef.current.videoReferences : [];
-      updateVideoReferences(latestReferences.filter((item, itemIndex) => {
-        const sameReference = reference.id ? item.id === reference.id : item.url === reference.url;
-        if (!removed && (sameReference || (!reference.id && itemIndex === index))) { removed = true; return false; }
-        return true;
-      }));
-    } catch (removeError) {
-      setError(removeError.message || "Could not remove the video reference.");
-    } finally {
-      setRemovingReferences((current) => ({ ...current, [key]: false }));
-    }
-  };
 
   return (
     <div className="admin-project-media">
@@ -114,22 +82,6 @@ export default function ProjectMediaManager({ media, category, subcategory, medi
             <input disabled={uploading.thumbnail} type="file" accept={IMAGE_TYPES} onChange={(event) => upload(event, { path: "thumbnail", role: "Thumbnail" })} />
           </label>
         </div>
-      </section>
-
-      <section className="admin-media-bucket admin-video-reference-manager">
-        <div className="admin-media-bucket-heading">
-          <div><h3>Video References</h3><p>Add up to 3 YouTube or external video links to the project preview.</p></div>
-          <button className="admin-secondary" type="button" onClick={addVideoReference} disabled={videoReferences.length >= 3}>Add video reference</button>
-        </div>
-        {videoReferences.length > 0 && <div className="admin-video-reference-list">
-          {videoReferences.map((reference, index) => <article className="admin-video-reference-row" key={reference.id || index}>
-            <label>Video URL<input type="url" required value={reference.url || ""} placeholder="https://www.youtube.com/watch?v=…" onChange={(event) => updateVideoReferences(videoReferences.map((item, itemIndex) => itemIndex === index ? { ...item, url: event.target.value } : item))} /></label>
-            <label>Title <span>(optional)</span><input type="text" maxLength={100} value={reference.title || ""} placeholder="YouTube reference" onChange={(event) => updateVideoReferences(videoReferences.map((item, itemIndex) => itemIndex === index ? { ...item, title: event.target.value } : item))} /></label>
-            <label>Short description<input type="text" maxLength={180} value={reference.description || ""} placeholder="Reference used during the creative process." onChange={(event) => updateVideoReferences(videoReferences.map((item, itemIndex) => itemIndex === index ? { ...item, description: event.target.value } : item))} /></label>
-            <label>Poster image URL <span>(optional)</span><input type="url" value={reference.thumbnail || ""} placeholder="https://…" onChange={(event) => updateVideoReferences(videoReferences.map((item, itemIndex) => itemIndex === index ? { ...item, thumbnail: event.target.value } : item))} /></label>
-            <button className="admin-danger" type="button" disabled={removingReferences[reference.id || reference.url || String(index)]} onClick={() => removeVideoReference(reference, index)}>{removingReferences[reference.id || reference.url || String(index)] ? "Removing…" : "Remove"}</button>
-          </article>)}
-        </div>}
       </section>
 
       <div className="admin-media-section-grid">

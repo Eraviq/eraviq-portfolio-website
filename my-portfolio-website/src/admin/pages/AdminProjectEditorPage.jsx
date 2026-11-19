@@ -5,6 +5,7 @@ import { projectService } from "../../services/api";
 import { PROJECT_CATEGORIES, PROJECT_FORM_CONFIG } from "../config/projectFormConfig";
 import { useAdminAuth } from "../hooks/useAdminAuth";
 import ProjectMediaManager, { ProjectExistingMedia } from "../components/ProjectMediaManager";
+import ProjectVideoReferences from "../components/ProjectVideoReferences";
 import { AdminProjectEditorSkeleton } from "../../components/ui/Skeletons";
 import "../styles/admin.css";
 
@@ -31,7 +32,7 @@ const emptyProject = () => ({
   duration: "",
   caseStudy: { challenge: "", solution: "", deliverables: [], timeline: "" },
   media: { cover: null, main: null, thumbnail: null, gallery: [] },
-  links: { liveUrl: "", githubUrl: "", externalUrl: "", videoUrl: "" },
+  links: { liveUrl: "", githubUrl: "", externalUrl: "" },
   sortOrder: 0,
 });
 
@@ -53,7 +54,6 @@ const FIELD_DEFINITIONS = {
   duration: { label: "Duration", path: "duration", type: "text", placeholder: "e.g. 01:45" },
   liveUrl: { label: "Website URL", path: "links.liveUrl", type: "url", placeholder: "https://" },
   githubUrl: { label: "GitHub URL", path: "links.githubUrl", type: "url", placeholder: "https://" },
-  videoUrl: { label: "Video URL (optional upload alternative)", path: "links.videoUrl", type: "url", placeholder: "https://", wide: true },
   challenge: { label: "Challenge", path: "caseStudy.challenge", type: "textarea", wide: true },
   solution: { label: "Solution", path: "caseStudy.solution", type: "textarea", wide: true },
   deliverables: { label: "Deliverables", path: "caseStudy.deliverables", type: "list", hint: "Separate values with commas", wide: true },
@@ -134,7 +134,7 @@ export default function AdminProjectEditorPage() {
     const definition = FIELD_DEFINITIONS[field];
     const label = field === "tools" ? formConfig.toolsLabel : definition.label;
     const value = readPath(project, definition.path);
-    const className = `${definition.wide ? `span-2 admin-field-full-row${field === "videoUrl" ? " admin-video-url-field" : ""}` : ""} admin-field-${field}`.trim();
+    const className = `${definition.wide ? "span-2 admin-field-full-row" : ""} admin-field-${field}`.trim();
     const commonProps = {
       required: Boolean(definition.required),
       maxLength: definition.maxLength,
@@ -174,7 +174,7 @@ export default function AdminProjectEditorPage() {
       return url && !/^https?:\/\//i.test(url);
     });
     const primaryAsset = readPath(project.media, formConfig.media.primaryKey) || project.media.main || project.media.cover;
-    const hasVideo = Boolean(project.media.video?.url || (visibleUrlFields.includes("videoUrl") && project.links.videoUrl));
+    const hasVideo = Boolean(project.media.video?.url || (Array.isArray(project.media.videoReferences) && project.media.videoReferences.some((reference) => reference.url)));
 
     if (!project.title.trim() || !project.description.trim()) {
       setError("Add a project title and description before saving.");
@@ -186,7 +186,7 @@ export default function AdminProjectEditorPage() {
       return;
     }
     if (project.status === "published" && formConfig.media.requireVideo && !hasVideo) {
-      setError("Add a video upload or video URL before publishing.");
+      setError("Add an uploaded video or a video reference before publishing.");
       return;
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug)) {
@@ -245,13 +245,14 @@ export default function AdminProjectEditorPage() {
             ))}
           </div>
           <section className="admin-project-form-media">
-            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} projectId={projectId} onChange={(media) => setProject((current) => {
+            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => {
               const nextPrimary = readPath(media, formConfig.media.primaryKey) || media.main || media.cover;
               const canAnimate = isImageAsset(nextPrimary) && isImageAsset(media.thumbnail);
               return { ...current, media, animatedCover: canAnimate && current.animatedCover };
             })} />
           </section>
         </div>
+        <ProjectVideoReferences media={project.media} projectId={projectId} onChange={(media) => setProject((current) => ({ ...current, media }))} />
         <ProjectExistingMedia media={project.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
         <section className="admin-form-section admin-project-publishing">
           <h2>Publishing</h2>

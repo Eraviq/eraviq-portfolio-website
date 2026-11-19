@@ -45,7 +45,7 @@ const fromFirestore = (snapshot) => {
     || media.main || media.frontCover || media.cover;
   const videoUrl = data.links?.videoUrl;
   const posterAsset = media.thumbnail || media.cover || media.frontCover;
-  const mainPoster = main?.thumbnailUrl || posterAsset?.url || (main?.mediaType === "image" ? main.url : undefined);
+  const mainPoster = main?.thumbnailUrl || (main?.mediaType === "image" ? main.url : undefined);
   const displayImage = media.thumbnail?.url || (posterAsset?.mediaType === "video" ? posterAsset.thumbnailUrl : posterAsset?.url) || mainPoster || "";
   const cardCoverImage = (media.main?.mediaType === "image" ? media.main.url : "")
     || media.cover?.url

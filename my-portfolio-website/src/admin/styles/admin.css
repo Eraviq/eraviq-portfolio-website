@@ -1778,7 +1778,7 @@
   }
 }
 
-/* Project editor polish: retain the existing CSS-column masonry flow. */
+/* Project editor polish: consistent card spacing and form control sizing. */
 .admin-project-form {
   gap: 16px;
 }
@@ -1925,4 +1925,69 @@
   .admin-project-form > .admin-project-existing-media .admin-media-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Responsive editor controls and external video reference fields. */
+.admin-project-form { width: 100%; min-width: 0; gap: 16px; }
+.admin-project-form .admin-form-grid,
+.admin-project-form .admin-form-grid > label,
+.admin-project-form .admin-form-grid > label > input,
+.admin-project-form .admin-form-grid > label > select,
+.admin-project-form .admin-form-grid > label > textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.admin-project-form > .admin-video-reference-manager,
+.admin-project-form > .admin-project-existing-media {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 12px;
+}
+.admin-video-reference-manager { margin: 0; padding: 17px 18px; }
+.admin-video-reference-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+}
+.admin-video-reference-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(140px, 0.8fr) minmax(0, 1.35fr);
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+.admin-video-reference-fields label { min-width: 0; }
+.admin-video-reference-poster { grid-column: 1 / -1; }
+.admin-video-reference-row > .admin-danger { align-self: center; min-height: 38px; }
+@media (max-width: 1100px) {
+  .admin-video-reference-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-video-reference-fields label:first-child,
+  .admin-video-reference-poster { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .admin-project-form-layout { columns: 1; column-gap: 0; }
+  .admin-project-form-layout .admin-form-section,
+  .admin-project-form-layout .admin-media-bucket {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    break-inside: avoid;
+  }
+  .admin-project-form-layout .admin-form-section { padding: 15px; }
+  .admin-video-reference-manager { padding: 15px; }
+  .admin-video-reference-manager .admin-media-bucket-heading { align-items: flex-start; flex-direction: column; }
+  .admin-project-form .admin-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-project-form .admin-form-grid .span-2 { grid-column: auto; }
+  .admin-video-reference-fields { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .admin-video-reference-fields label,
+  .admin-video-reference-fields label:first-child,
+  .admin-video-reference-poster { grid-column: 1; }
+  .admin-video-reference-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .admin-video-reference-row > .admin-danger { justify-self: end; }
 }
