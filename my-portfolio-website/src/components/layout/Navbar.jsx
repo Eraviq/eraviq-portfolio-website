@@ -67,6 +67,7 @@ export default function Navbar() {
                 <li key={item.path}>
                   <NavLink
                     to={item.path}
+                    end={item.path !== "/projects"}
                     className={({ isActive }) =>
                       `nav-link ${isActive ? "active" : ""}`
                     }
@@ -132,6 +133,7 @@ export default function Navbar() {
               <li key={item.path}>
                 <NavLink
                   to={item.path}
+                  end={item.path !== "/projects"}
                   className={({ isActive }) =>
                     `mobile-link ${isActive ? "active" : ""}`
                   }

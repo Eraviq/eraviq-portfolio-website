@@ -78,12 +78,23 @@ function createVideoReference(reference, index) {
 
 function getExternalVideoSource(url = "") {
   const youtubeId = getYouTubeId(url);
-  if (youtubeId) return `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`;
+  if (youtubeId) {
+    const params = new URLSearchParams({
+      autoplay: "0",
+      controls: "1",
+      iv_load_policy: "3",
+      playsinline: "1",
+      rel: "0",
+    });
+    return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
+  }
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
     const vimeoId = (parsed.hostname === "vimeo.com" || parsed.hostname.endsWith(".vimeo.com")) && parsed.pathname.match(/\/(?:video\/)?(\d+)/)?.[1];
-    if (vimeoId) return `https://player.vimeo.com/video/${vimeoId}?autoplay=1`;
+    if (vimeoId) return `https://player.vimeo.com/video/${vimeoId}`;
+    parsed.searchParams.delete("autoplay");
+    parsed.searchParams.delete("auto_play");
     return parsed.href;
   } catch { return ""; }
 }
@@ -104,7 +115,7 @@ function MediaVisual({ asset, projectTitle, isTransitioning }) {
       src={getExternalVideoSource(asset.src)}
       title={`${asset.label} — ${projectTitle}`}
       loading="lazy"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
       allowFullScreen
       referrerPolicy="strict-origin-when-cross-origin"
       tabIndex={isTransitioning ? -1 : 0}

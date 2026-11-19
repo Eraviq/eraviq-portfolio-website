@@ -18,6 +18,7 @@ export default function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = location.state?.from?.startsWith("/admin") ? location.state.from : "/admin";
+  const sessionMessage = location.state?.sessionMessage;
 
   useEffect(() => {
     if (!loading && user && isAdmin) navigate(returnTo, { replace: true });
@@ -72,6 +73,7 @@ export default function AdminLoginPage() {
     <label htmlFor="admin-email">Email<input id="admin-email" autoComplete="username" type="email" required value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} /></label>
     <label htmlFor="admin-password">Password</label>
     <div className="admin-password-field"><input id="admin-password" autoComplete="current-password" type={showPassword ? "text" : "password"} required value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} /><button type="button" className="admin-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button></div>
+    {sessionMessage && <p className="admin-auth-inline-notice" role="status">{sessionMessage}</p>}
     {preparingAuth && <div className="admin-login-checking" role="status"><span className="admin-loading-spinner" aria-hidden="true"/> Preparing secure sign-in…</div>}
     {checkingAccess && <div className="admin-login-checking" role="status"><span className="admin-loading-spinner" aria-hidden="true"/> Checking administrator access…</div>}
     {displayedError && <p className={connectivityIssue ? "admin-auth-inline-notice" : "admin-error"} role="alert">{displayedError}</p>}

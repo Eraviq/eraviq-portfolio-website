@@ -290,6 +290,7 @@
 }
 
 .mobile-link {
+  position: relative;
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -303,6 +304,22 @@
   transition: color 0.2s ease;
 }
 
+.mobile-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.mobile-link.active::after {
+  width: 100%;
+}
+
 .mobile-link.active,
 .mobile-link:hover {
   color: var(--accent);
@@ -310,8 +327,6 @@
 
 .mobile-drawer-links li:last-child .mobile-link {
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.26);
-  color: var(--accent);
 }
 
 .mobile-drawer-footer {

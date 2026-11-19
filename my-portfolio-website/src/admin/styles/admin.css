@@ -1991,3 +1991,381 @@
   .admin-video-reference-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
   .admin-video-reference-row > .admin-danger { justify-self: end; }
 }
+
+.admin-session-warning-backdrop {
+  z-index: 1200;
+  background: rgba(5, 7, 12, 0.76);
+  backdrop-filter: blur(8px);
+}
+.admin-confirm-dialog.admin-session-warning {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: min(440px, 100%);
+  padding: clamp(22px, 5vw, 30px);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 16px;
+  background: var(--bg-card, #171923);
+  color: var(--text-main, #f5f6f8);
+}
+.admin-session-warning-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 13px;
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--accent, #f59e0b);
+}
+.admin-confirm-dialog.admin-session-warning h2 { margin: 0; }
+.admin-confirm-dialog.admin-session-warning > p:not(.admin-auth-eyebrow) {
+  margin: 0;
+  color: var(--text-muted, #c4c7d0);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.admin-confirm-dialog.admin-session-warning .admin-auth-eyebrow { margin: 0; }
+.admin-session-countdown strong {
+  color: var(--accent, #f59e0b);
+  font-variant-numeric: tabular-nums;
+}
+.admin-confirm-dialog.admin-session-warning > div {
+  width: 100%;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.admin-session-warning .admin-primary,
+.admin-session-warning .admin-secondary {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-session-warning-backdrop { backdrop-filter: none; }
+}
+
+@media (max-width: 380px) {
+  .admin-table-row {
+    min-width: 0;
+  }
+  .admin-project-name {
+    min-width: 0;
+  }
+  .admin-project-name img {
+    flex: 0 0 50px;
+  }
+  .admin-project-name > span {
+    min-width: 0;
+  }
+  .admin-project-name strong {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    white-space: normal;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .admin-project-name small {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-project-name + span {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-edit-link {
+    justify-self: end;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-sidebar-header {
+    min-width: 0;
+    gap: 12px;
+  }
+  .admin-sidebar-header > .admin-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .admin-sidebar-header .admin-logo {
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .admin-sidebar-header > .admin-mobile-toggle {
+    flex: 0 0 44px;
+  }
+  .admin-account {
+    position: static;
+    inset: auto;
+    min-width: 0;
+    margin: 6px 0 0;
+    padding: 12px 4px 2px;
+    border-top: 1px solid var(--bg-card-border);
+  }
+  .admin-account > span {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-account button {
+    min-height: 44px;
+    justify-self: start;
+    white-space: nowrap;
+  }
+}
+
+.admin-mobile-header,
+.admin-sidebar-backdrop,
+.admin-drawer-close {
+  display: none;
+}
+.admin-mobile-toggle:focus-visible,
+.admin-sidebar nav a:focus-visible,
+.admin-account button:focus-visible {
+  outline: 2px solid var(--accent-light, #f2b84b);
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .admin-shell {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .admin-mobile-header {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px 12px;
+    border-bottom: 1px solid var(--bg-card-border);
+    background: rgba(9, 10, 15, 0.86);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .admin-mobile-header .admin-brand {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    justify-items: start;
+    gap: 5px;
+  }
+  .admin-mobile-header .admin-logo {
+    width: min(132px, 100%);
+    max-width: 100%;
+    height: 42px;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .admin-mobile-header .admin-brand span {
+    margin: 0;
+  }
+  .admin-mobile-header .admin-mobile-toggle {
+    display: inline-flex;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .admin-sidebar-backdrop {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(5, 6, 10, 0.58);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 280ms ease, visibility 280ms ease;
+  }
+  .admin-shell[data-menu-open="true"] .admin-sidebar-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .admin-sidebar {
+    position: fixed;
+    z-index: 31;
+    inset: 0 0 0 auto;
+    width: min(85vw, 360px);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    border: 0;
+    border-left: 1px solid var(--bg-card-border);
+    background: rgba(9, 10, 15, 0.96);
+    transform: translateX(105%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), visibility 340ms ease;
+    will-change: transform;
+  }
+  .admin-sidebar[data-menu-open="true"] {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .admin-sidebar-header {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+  }
+  .admin-sidebar-brand {
+    display: none;
+  }
+  .admin-sidebar .admin-drawer-close {
+    display: inline-flex;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .admin-sidebar nav {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+  }
+  .admin-sidebar nav a {
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 12px 13px;
+  }
+  .admin-sidebar .admin-account,
+  .admin-sidebar[data-menu-open="true"] .admin-account {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+    gap: 12px;
+    margin: auto 0 0;
+    padding: 18px 4px 2px;
+    border-top: 1px solid var(--bg-card-border);
+  }
+  .admin-sidebar .admin-account > span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-sidebar .admin-account button {
+    min-height: 44px;
+    padding: 8px 4px;
+    white-space: nowrap;
+  }
+  .admin-content {
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    padding: 25px 15px 32px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-project-table .admin-table-row {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .admin-project-table .admin-project-name {
+    min-width: 0;
+    gap: 10px;
+  }
+  .admin-project-table .admin-project-name img {
+    display: block;
+    flex: 0 0 50px;
+    width: 50px;
+    height: 42px;
+    object-fit: cover;
+  }
+  .admin-project-table .admin-project-name > span {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .admin-project-table .admin-project-name strong {
+    display: -webkit-box;
+    min-width: 0;
+    min-height: 2.7em;
+    overflow: hidden;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .admin-project-table .admin-project-name small {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-project-table .admin-project-name + span {
+    grid-column: 1;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-project-table .admin-table-row > :nth-child(3) {
+    grid-column: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-project-table .admin-edit-link {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    min-width: max-content;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar-backdrop {
+    transition: none !important;
+    will-change: auto;
+  }
+}
