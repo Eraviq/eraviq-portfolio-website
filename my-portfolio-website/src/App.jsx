@@ -3,6 +3,7 @@ import { BrowserRouter, matchRoutes, useLocation, useRoutes } from "react-router
 import Layout from "./components/layout/Layout";
 import PageLoader from "./components/ui/PageLoader";
 import NotFoundPage from "./pages/NotFoundPage";
+import AdminBrandLogo from "./admin/components/AdminBrandLogo";
 const AdminLoginPage = lazy(() => import("./admin/pages/AdminLoginRoute"));
 const AdminRoute = lazy(() => import("./admin/AdminRoute"));
 const AdminProjectsPage = lazy(() => import("./admin/pages/AdminProjectsPage"));
@@ -119,7 +120,7 @@ function AppContent() {
         inert={!introComplete && !isNotFound && !isAdminRoute}
         aria-hidden={!introComplete && !isNotFound && !isAdminRoute}
       >
-        <Suspense fallback={isAdminRoute ? <div className="admin-route-loading" role="status"><img src="/logo.png" alt="" /><span className="admin-loading-spinner" aria-hidden="true" /><span>Loading ERAVIQ Admin…</span></div> : null}>{routeElement}</Suspense>
+        <Suspense fallback={isAdminRoute ? <div className="admin-route-loading" role="status"><AdminBrandLogo alt="" /><span className="admin-loading-spinner" aria-hidden="true" /><span>Loading ERAVIQ Admin…</span></div> : null}>{routeElement}</Suspense>
       </div>
       {!introComplete && !isNotFound && !isAdminRoute && (
         <PageLoader routeReady={routeReady} onComplete={finishIntro} />

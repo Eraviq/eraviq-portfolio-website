@@ -8,6 +8,8 @@ import "swiper/css/thumbs";
 import { Reveal } from "../hooks/reveal";
 import SectionHeader from "./ui/SectionHeader";
 import ProjectCard from "./ui/ProjectCard";
+import ProjectCardMedia from "./ui/ProjectCardMedia";
+import { ProjectCardSkeleton, SkeletonBlock } from "./ui/Skeletons";
 import Button from "./ui/button";
 import sendWhatsAppMessage from "../utils/whatsapp";
 import { projectService } from "../services/api";
@@ -15,6 +17,7 @@ import "./work-section.css";
 
 export function WorkSection({ workRef }) {
   const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
   const [thumb, setThumb] = useState(null);
   const [featuredSwiper, setFeaturedSwiper] = useState(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -22,7 +25,11 @@ export function WorkSection({ workRef }) {
   const additionalProjects = projects.filter((p) => !p.featured).slice(0, 4);
 
   useEffect(() => {
-    projectService.getProjects().then(setProjects).catch(() => setProjects([]));
+    let active = true;
+    const load = () => { if (active) setProjectsLoading(true); return projectService.getProjects().then((items) => { if (active) setProjects(items); }).catch(() => {}).finally(() => { if (active && navigator.onLine) setProjectsLoading(false); }); };
+    load();
+    window.addEventListener("online", load);
+    return () => { active = false; window.removeEventListener("online", load); };
   }, []);
 
   useEffect(() => {
@@ -73,13 +80,16 @@ export function WorkSection({ workRef }) {
               onSwiper={setFeaturedSwiper}
               className="work-swiper"
             >
-              {featuredProjects.map((work, index) => (
+              {projectsLoading ? <SwiperSlide><div className="w-card"><SkeletonBlock className="skeleton-fill" /><div className="overlay-info"><SkeletonBlock className="skeleton-tag" /><SkeletonBlock className="skeleton-heading skeleton-heading--large" /><SkeletonBlock className="skeleton-line" /></div></div></SwiperSlide> : featuredProjects.map((work, index) => (
                 <SwiperSlide key={work.slug}>
                   <div className="w-card">
-                    <img
-                      src={work.image}
-                      alt={work.title}
-                      loading={index === 0 ? "eager" : "lazy"}
+                    <ProjectCardMedia
+                      key={`${work.coverImage || work.image || ""}:${work.thumbnailImage || ""}:${work.animatedCover === true}`}
+                      mainImage={work.coverImage || work.image}
+                      thumbnailImage={work.thumbnailImage}
+                      animated={work.animatedCover === true}
+                      title={work.title}
+                      priority={index === 0}
                     />
 
                     <div className="overlay-info">
@@ -166,9 +176,9 @@ export function WorkSection({ workRef }) {
             }}
             aria-label="Choose a featured project"
           >
-            {featuredProjects.map((w) => (
+            {projectsLoading ? Array.from({ length: 4 }, (_, index) => <SwiperSlide key={`loading-thumb-${index}`} className="slide"><SkeletonBlock className="skeleton-fill" /></SwiperSlide>) : featuredProjects.map((w) => (
               <SwiperSlide key={w.slug} className="slide">
-                <img src={w.image} alt={w.title} />
+                <img src={w.coverImage || w.image} alt={w.title} loading="lazy" />
               </SwiperSlide>
             ))}
           </Swiper>
@@ -189,8 +199,8 @@ export function WorkSection({ workRef }) {
           </Reveal>
 
           <div className="gallery-grid-preview">
-            {additionalProjects.map((proj) => (
-              <ProjectCard key={proj.slug} project={proj} />
+            {projectsLoading ? Array.from({ length: 3 }, (_, index) => <ProjectCardSkeleton key={index} />) : additionalProjects.map((proj) => (
+              <ProjectCard key={proj.slug} project={proj} allowAnimatedCover />
             ))}
           </div>
         </div>

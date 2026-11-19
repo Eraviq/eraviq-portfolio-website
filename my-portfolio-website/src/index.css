@@ -350,3 +350,45 @@ a {
     padding-inline: 12px;
   }
 }
+
+/* Eager admin route fallback styles prevent unstyled logo flashes during lazy loading. */
+.admin-route-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(245, 158, 11, 0.08), transparent 42%),
+    var(--bg-main);
+  color: var(--text-muted);
+  font: 500 13px var(--font-body);
+}
+.admin-route-loading > .admin-logo {
+  width: min(190px, 48vw);
+  height: 58px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+}
+.admin-loading-spinner {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(245, 158, 11, 0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: admin-spinner 0.72s linear infinite;
+}
+@keyframes admin-spinner {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-loading-spinner {
+    animation: none;
+    border-color: var(--accent);
+  }
+}

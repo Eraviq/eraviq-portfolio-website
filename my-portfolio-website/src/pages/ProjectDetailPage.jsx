@@ -15,6 +15,7 @@ import { FiGithub } from "react-icons/fi";
 import Button from "../components/ui/button";
 import ProjectCard from "../components/ui/ProjectCard";
 import CaseStudyShowcase from "../components/ui/CaseStudyShowcase";
+import { ProjectDetailSkeleton } from "../components/ui/Skeletons";
 import sendWhatsAppMessage from "../utils/whatsapp";
 import { projectService } from "../services/api";
 import "./ProjectDetailPage.css";
@@ -25,15 +26,17 @@ export default function ProjectDetailPage() {
 
   useEffect(() => {
     let active = true;
-    projectService.getProjects()
+    const load = () => projectService.getProjects()
       .then((all) => {
         if (!active) return;
         const selected = all.find((item) => item.slug === slug);
         if (!selected) throw new Error(`Project with slug "${slug}" not found`);
         setDetail({ slug, project: selected, relatedProjects: all.filter((item) => item.slug !== selected.slug).slice(0, 3), notFound: false });
       })
-      .catch(() => { if (active) setDetail({ slug, project: null, relatedProjects: [], notFound: true }); });
-    return () => { active = false; };
+      .catch(() => { if (active && navigator.onLine) setDetail({ slug, project: null, relatedProjects: [], notFound: true }); });
+    load();
+    window.addEventListener("online", load);
+    return () => { active = false; window.removeEventListener("online", load); };
   }, [slug]);
 
   const project = detail.slug === slug ? detail.project : null;
@@ -43,7 +46,7 @@ export default function ProjectDetailPage() {
   if (detail.slug === slug && detail.notFound) {
     return <Navigate to="/projects" replace />;
   }
-  if (!project) return <div className="project-detail-loading" aria-live="polite">Loading case study…</div>;
+  if (!project) return <ProjectDetailSkeleton />;
 
   const handleInquireSimilar = () => {
     sendWhatsAppMessage(

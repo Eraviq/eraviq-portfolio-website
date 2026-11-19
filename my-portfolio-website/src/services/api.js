@@ -47,6 +47,11 @@ const fromFirestore = (snapshot) => {
   const posterAsset = media.thumbnail || media.cover || media.frontCover;
   const mainPoster = main?.thumbnailUrl || posterAsset?.url || (main?.mediaType === "image" ? main.url : undefined);
   const displayImage = media.thumbnail?.url || (posterAsset?.mediaType === "video" ? posterAsset.thumbnailUrl : posterAsset?.url) || mainPoster || "";
+  const cardCoverImage = (media.main?.mediaType === "image" ? media.main.url : "")
+    || media.cover?.url
+    || media.frontCover?.url
+    || (main?.mediaType === "video" ? mainPoster : main?.url)
+    || displayImage;
   const structuredAssets = collectMediaAssets(Object.fromEntries(
     Object.entries(media).filter(([key]) => !["main", "cover", "thumbnail", "gallery"].includes(key)),
   ));
@@ -63,6 +68,9 @@ const fromFirestore = (snapshot) => {
     category,
     subcategory: data.subcategory || "",
     image: displayImage,
+    coverImage: cardCoverImage,
+    thumbnailImage: media.thumbnail?.url || "",
+    animatedCover: data.animatedCover === true,
     mainImage: main?.mediaType === "video" ? mainPoster || "" : main?.url || media.cover?.url || media.frontCover?.url || "",
     mainMediaType: videoUrl || main?.mediaType === "video" ? "video" : main?.mediaType || "image",
     mainVideo: videoUrl || (main?.mediaType === "video" ? main.url : undefined),

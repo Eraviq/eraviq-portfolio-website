@@ -5,6 +5,7 @@ import { projectService } from "../../services/api";
 import { PROJECT_CATEGORIES, PROJECT_FORM_CONFIG } from "../config/projectFormConfig";
 import { useAdminAuth } from "../hooks/useAdminAuth";
 import ProjectMediaManager, { ProjectExistingMedia } from "../components/ProjectMediaManager";
+import { AdminProjectEditorSkeleton } from "../../components/ui/Skeletons";
 import "../styles/admin.css";
 
 const emptyProject = () => ({
@@ -18,6 +19,7 @@ const emptyProject = () => ({
   year: new Date().getFullYear(),
   description: "",
   featured: false,
+  animatedCover: false,
   status: "draft",
   services: [],
   tags: [],
@@ -77,11 +79,16 @@ export default function AdminProjectEditorPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const categoryConfig = PROJECT_FORM_CONFIG[project.category] || PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]];
   const formConfig = categoryConfig.subcategories.find((item) => item.value === project.subcategory) || categoryConfig.subcategories[0];
+  const primaryMedia = readPath(project.media, formConfig.media.primaryKey) || project.media.main || project.media.cover;
+  const isImageAsset = (asset) => Boolean(asset?.url && (!asset.mediaType || asset.mediaType === "image"));
+  const hasAnimatedCoverAssets = isImageAsset(primaryMedia) && isImageAsset(project.media.thumbnail);
 
   useEffect(() => {
     if (!projectId) return undefined;
     let active = true;
-    projectService.getAdminProject(projectId)
+    const load = () => {
+      if (active) { setLoading(true); setError(""); }
+      return projectService.getAdminProject(projectId)
       .then((data) => {
         if (!active) return;
         const defaults = emptyProject();
@@ -98,9 +105,12 @@ export default function AdminProjectEditorPage() {
           media: { ...defaults.media, ...data.media },
         });
       })
-      .catch(() => { if (active) setError("Project could not be loaded."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .catch(() => { if (active && navigator.onLine) setError("Project could not be loaded."); })
+      .finally(() => { if (active && navigator.onLine) setLoading(false); });
+    };
+    load();
+    window.addEventListener("online", load);
+    return () => { active = false; window.removeEventListener("online", load); };
   }, [projectId]);
 
   const setField = (field, value) => {
@@ -194,7 +204,7 @@ export default function AdminProjectEditorPage() {
         setError("That URL slug is already in use.");
         return;
       }
-      await projectService.saveProject(project, projectId, user.uid);
+      await projectService.saveProject({ ...project, animatedCover: Boolean(hasAnimatedCoverAssets && project.animatedCover) }, projectId, user.uid);
       navigate("/admin", { replace: true });
     } catch (saveError) {
       setError(saveError.message || "Could not save project. Check Firestore permissions.");
@@ -213,7 +223,7 @@ export default function AdminProjectEditorPage() {
     }
   };
 
-  if (loading) return <div className="admin-inline-loading" role="status"><span className="admin-loading-spinner" aria-hidden="true" /> Loading project…</div>;
+  if (loading) return <AdminProjectEditorSkeleton />;
   if (projectId && error === "Project could not be loaded.") return <section className="admin-form-page"><p className="admin-error">{error}</p><Link to="/admin">Back to projects</Link></section>;
 
   return (
@@ -235,7 +245,11 @@ export default function AdminProjectEditorPage() {
             ))}
           </div>
           <section className="admin-project-form-media">
-            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
+            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => {
+              const nextPrimary = readPath(media, formConfig.media.primaryKey) || media.main || media.cover;
+              const canAnimate = isImageAsset(nextPrimary) && isImageAsset(media.thumbnail);
+              return { ...current, media, animatedCover: canAnimate && current.animatedCover };
+            })} />
           </section>
         </div>
         <ProjectExistingMedia media={project.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
@@ -246,6 +260,7 @@ export default function AdminProjectEditorPage() {
             <label>Sort order<input type="number" value={project.sortOrder} onChange={(event) => setProject((current) => ({ ...current, sortOrder: Number(event.target.value) }))} /></label>
           </div>
           <label className="admin-checkbox"><input type="checkbox" checked={Boolean(project.featured)} onChange={(event) => setProject((current) => ({ ...current, featured: event.target.checked }))} /> Feature on homepage</label>
+          {hasAnimatedCoverAssets && <label className="admin-checkbox"><input type="checkbox" checked={Boolean(project.animatedCover)} onChange={(event) => setProject((current) => ({ ...current, animatedCover: event.target.checked }))} /> Animated Card Cover</label>}
         </section>
         {error && <p className="admin-error" role="alert">{error}</p>}
         <div className="admin-form-actions">

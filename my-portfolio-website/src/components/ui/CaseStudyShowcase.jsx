@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2, Play, Video, X } from "lucide-react";
 import gsap from "gsap";
+import AsyncImage from "./AsyncImage";
 import "./CaseStudyShowcase.css";
 
 function createMediaItem(item, index) {
@@ -33,7 +34,7 @@ function MediaVisual({ asset, projectTitle, isTransitioning }) {
     return (
       <>
         {backdrop && (
-          <img
+          <AsyncImage
             className="case-study-showcase-backdrop"
             src={backdrop}
             alt=""
@@ -46,6 +47,7 @@ function MediaVisual({ asset, projectTitle, isTransitioning }) {
           src={asset.src}
           poster={asset.poster || asset.thumbnail || undefined}
           controls={!isTransitioning}
+          controlsList="nodownload"
           muted
           playsInline
           preload="metadata"
@@ -58,14 +60,14 @@ function MediaVisual({ asset, projectTitle, isTransitioning }) {
 
   return (
     <>
-      <img
+      <AsyncImage
         className="case-study-showcase-backdrop"
         src={backdrop}
         alt=""
         aria-hidden="true"
         draggable="false"
       />
-      <img
+      <AsyncImage
         className="case-study-showcase-media"
         src={asset.src}
         alt={asset.alt || `${projectTitle} - ${asset.label}`}
@@ -527,7 +529,7 @@ export default function CaseStudyShowcase({ project }) {
           <button className="case-study-lightbox-nav case-study-lightbox-prev" type="button" aria-label="Previous image" onClick={() => moveLightbox(-1)}><ChevronLeft size={26} /></button>
           <div className="case-study-lightbox-content" key={supportingItems[lightboxIndex].id}>
             {supportingItems[lightboxIndex].mediaType === "video" ? (
-              <video src={supportingItems[lightboxIndex].src} poster={supportingItems[lightboxIndex].poster || supportingItems[lightboxIndex].thumbnail || undefined} controls autoPlay playsInline />
+              <video src={supportingItems[lightboxIndex].src} poster={supportingItems[lightboxIndex].poster || supportingItems[lightboxIndex].thumbnail || undefined} controls controlsList="nodownload" autoPlay playsInline />
             ) : (
               <img src={supportingItems[lightboxIndex].src} alt={supportingItems[lightboxIndex].alt} />
             )}

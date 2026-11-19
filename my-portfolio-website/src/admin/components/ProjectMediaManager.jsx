@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Trash2, Upload } from "lucide-react";
 import { uploadMedia } from "../services/cloudinaryService";
+import AsyncImage from "../../components/ui/AsyncImage";
 
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/gif";
 const readPath = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
@@ -132,7 +133,7 @@ function MediaCard({ asset, onChange, onRemove }) {
   const preview = asset.mediaType === "video" ? asset.thumbnailUrl : asset.url;
   return (
     <article className="admin-media-card">
-      {preview ? <img src={preview} alt={asset.alt || asset.label} loading="lazy" /> : <video src={asset.url} controls preload="metadata" />}
+      {preview ? <AsyncImage src={preview} alt={asset.alt || asset.label} loading="lazy" /> : <video src={asset.url} poster={asset.thumbnailUrl || undefined} controls preload="none" />}
       <div className="admin-media-fields">
         <input aria-label="Media label" value={asset.label || asset.kind || ""} onChange={(event) => onChange({ ...asset, label: event.target.value })} />
         <input aria-label="Image alternative text" placeholder="Alt text" value={asset.alt || ""} onChange={(event) => onChange({ ...asset, alt: event.target.value })} />

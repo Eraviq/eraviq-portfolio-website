@@ -5,6 +5,7 @@ import ProjectCard from "../components/ui/ProjectCard";
 import Button from "../components/ui/button";
 import sendWhatsAppMessage from "../utils/whatsapp";
 import { projectCategories } from "../data/projectCategories";
+import { ProjectCardSkeleton } from "../components/ui/Skeletons";
 import { projectService } from "../services/api";
 import "./ProjectsPage.css";
 
@@ -12,9 +13,14 @@ export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [projects, setProjects] = useState([]);
   const [loadError, setLoadError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    projectService.getProjects().then(setProjects).catch(() => setLoadError("Projects are temporarily unavailable."));
+    let active = true;
+    const load = () => { if (active) setLoading(true); return projectService.getProjects().then((items) => { if (active) { setProjects(items); setLoadError(""); } }).catch(() => { if (active && navigator.onLine) setLoadError("Projects are temporarily unavailable."); }).finally(() => { if (active && navigator.onLine) setLoading(false); }); };
+    load();
+    window.addEventListener("online", load);
+    return () => { active = false; window.removeEventListener("online", load); };
   }, []);
 
   const filteredProjects = useMemo(() => {
@@ -68,11 +74,12 @@ export default function ProjectsPage() {
           </div>
 
           <div className="projects-main-grid">
-            {filteredProjects.map((project, idx) => (
+            {loading ? Array.from({ length: 6 }, (_, index) => <ProjectCardSkeleton key={index} />) : filteredProjects.map((project, idx) => (
               <ProjectCard
                 key={project.slug}
                 project={project}
                 priority={idx < 4}
+                allowAnimatedCover
               />
             ))}
           </div>

@@ -225,24 +225,30 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #101218;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(245, 158, 11, 0.08), transparent 42%),
+    var(--bg-main);
   color: #fff;
+  font-family: var(--font-body);
 }
 .admin-login-card {
   width: min(430px, 100%);
   padding: 38px;
-  background: #1a1d25;
-  border: 1px solid #30333c;
+  background: rgba(18, 20, 29, 0.92);
+  border: 1px solid var(--bg-card-border);
   border-radius: 16px;
   display: grid;
   gap: 17px;
+  box-shadow: var(--shadow-card), 0 0 48px rgba(245, 158, 11, 0.04);
 }
 .admin-login-card h1 {
+  color: var(--text-main);
+  font-family: var(--font-heading);
   font-size: 32px;
   margin: 8px 0 0;
 }
 .admin-login-card p {
-  color: #aeb2bd;
+  color: var(--text-muted);
   margin: 0;
 }
 .admin-login-card label,
@@ -251,7 +257,7 @@
   gap: 7px;
   font-size: 12px;
   font-weight: 600;
-  color: inherit;
+  color: #d4d8e1;
 }
 .admin-login-card input,
 .admin-project-form input:not([type="checkbox"]):not([type="file"]),
@@ -267,19 +273,19 @@
   outline: none;
 }
 .admin-login-card input {
-  background: #242731;
-  color: #fff;
-  border-color: #393d48;
+  background: #101219;
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 .admin-login-card input:focus,
 .admin-project-form input:focus,
 .admin-project-form select:focus,
 .admin-project-form textarea:focus {
-  border-color: #7768d2;
-  box-shadow: 0 0 0 3px #7768d222;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
 }
 .admin-login-card > a:last-child {
-  color: #bbb9d8;
+  color: var(--accent-light);
   font-size: 12px;
   text-align: center;
 }
@@ -291,6 +297,44 @@
   padding: 30px;
   text-align: center;
 }
+.admin-auth-state {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-main);
+  background: radial-gradient(ellipse at 50% 38%, rgba(245, 158, 11, 0.09), transparent 45%), var(--bg-main);
+}
+.admin-auth-card {
+  width: min(460px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(28px, 6vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  background: rgba(18, 20, 29, 0.88);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34), 0 0 40px rgba(245, 158, 11, 0.045);
+  text-align: center;
+}
+.admin-auth-card h1 { margin: 2px 0 0; color: var(--text-main); font: 700 clamp(1.45rem, 4vw, 1.8rem) var(--font-heading); }
+.admin-auth-card > p:not(.admin-auth-eyebrow) { max-width: 350px; margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.65; }
+.admin-auth-card .admin-primary { min-width: 140px; margin-top: 6px; }
+.admin-auth-icon-wrap { position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 3px; }
+.admin-auth-icon-halo { position: absolute; inset: 0; border-radius: 50%; background: rgba(245, 158, 11, 0.1); box-shadow: 0 0 36px rgba(245, 158, 11, 0.12); }
+.admin-auth-icon-box { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 17px; background: rgba(245, 158, 11, 0.11); color: var(--accent); }
+.admin-auth-icon-box--denied { color: #f4b855; }
+.admin-auth-icon { color: var(--accent); }
+.admin-auth-eyebrow { margin: 0; color: var(--accent); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.17em; }
+.admin-auth-auto-retry { color: var(--text-subtle); font-size: 0.75rem; line-height: 1.5; }
+.admin-auth-progress { width: min(250px, 100%); height: 3px; overflow: hidden; margin-top: 5px; border-radius: 9px; background: rgba(255, 255, 255, 0.08); }
+.admin-auth-progress span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--accent); animation: admin-auth-progress 1.4s ease-in-out infinite alternate; }
+.admin-login-checking { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-muted); font-size: 12px; }
+.admin-auth-inline-notice { margin: 0; padding: 12px 14px; border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 9px; background: rgba(245, 158, 11, 0.07); color: #f3c67c; font-size: 12px; line-height: 1.5; }
+.is-spinning { animation: admin-auth-spin 1.2s linear infinite; }
+@keyframes admin-auth-spin { to { transform: rotate(360deg); } }
+@keyframes admin-auth-progress { from { transform: translateX(-35%); } to { transform: translateX(185%); } }
+@media (prefers-reduced-motion: reduce) { .is-spinning, .admin-auth-progress span { animation: none; } }
 .admin-error {
   color: #b42318 !important;
   background: #fff2f0;
@@ -675,7 +719,7 @@
   padding: 4px;
   border: 0;
   background: transparent;
-  color: #c7c1fb;
+  color: var(--accent-light);
   text-decoration: underline;
   cursor: pointer;
   font: inherit;
@@ -724,6 +768,7 @@
   width: 190px;
   height: 58px;
   object-position: center;
+  background: transparent;
 }
 .admin-brand--login span {
   font-size: 10px;
@@ -834,35 +879,9 @@
 .admin-empty p {
   color: var(--text-muted);
 }
-.admin-login {
-  background:
-    radial-gradient(
-      ellipse at 50% 20%,
-      rgba(245, 158, 11, 0.08),
-      transparent 42%
-    ),
-    var(--bg-main);
-  font-family: var(--font-body);
-}
-.admin-login-card {
-  background: rgba(18, 20, 29, 0.92);
-  border-color: var(--bg-card-border);
-  box-shadow:
-    var(--shadow-card),
-    0 0 48px rgba(245, 158, 11, 0.04);
-}
-.admin-login-card h1 {
-  font-family: var(--font-heading);
-  color: var(--text-main);
-}
-.admin-login-card p {
-  color: var(--text-muted);
-}
-.admin-login-card label,
 .admin-project-form label {
   color: #d4d8e1;
 }
-.admin-login-card input,
 .admin-project-form input:not([type="checkbox"]):not([type="file"]),
 .admin-project-form select,
 .admin-project-form textarea {
@@ -870,20 +889,11 @@
   color: var(--text-main);
   border-color: var(--bg-card-border);
 }
-.admin-login-card input {
-  background: #101219;
-  color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-.admin-login-card input:focus,
 .admin-project-form input:focus,
 .admin-project-form select:focus,
 .admin-project-form textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-subtle);
-}
-.admin-login-card > a:last-child {
-  color: var(--accent-light);
 }
 .admin-error {
   color: #ffaaa2 !important;
@@ -941,9 +951,6 @@
 .admin-confirm-dialog .admin-secondary {
   background: #20222b;
   color: var(--text-main);
-}
-.admin-login-signout {
-  color: var(--accent-light);
 }
 .admin-password-toggle {
   color: var(--text-muted);
@@ -1308,29 +1315,6 @@
     transition: none !important;
   }
 }
-.admin-route-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 18px;
-  background:
-    radial-gradient(
-      ellipse at 50% 38%,
-      rgba(245, 158, 11, 0.08),
-      transparent 42%
-    ),
-    var(--bg-main);
-  color: var(--text-muted);
-  font: 500 13px var(--font-body);
-}
-.admin-route-loading > img {
-  width: min(190px, 48vw);
-  height: 58px;
-  object-fit: contain;
-}
 .admin-inline-loading {
   display: flex;
   align-items: center;
@@ -1339,26 +1323,6 @@
   min-height: 200px;
   color: var(--text-muted);
   font-size: 13px;
-}
-.admin-loading-spinner {
-  display: block;
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgba(245, 158, 11, 0.2);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: admin-spinner 0.72s linear infinite;
-}
-@keyframes admin-spinner {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .admin-loading-spinner {
-    animation: none;
-    border-color: var(--accent);
-  }
 }
 .admin-dashboard-viewport,
 .admin-dashboard-viewport body {

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { LogOut, Menu, Plus, FolderKanban, X } from "lucide-react";
 import { useAdminAuth } from "./hooks/useAdminAuth";
 import "./styles/admin.css";
+import NetworkStatusNotice from "../components/ui/NetworkStatusNotice";
 
 export default function AdminLayout() {
   const { logout, user } = useAdminAuth();
@@ -12,6 +13,7 @@ export default function AdminLayout() {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return <div className="admin-shell">
+    <NetworkStatusNotice />
     <aside className="admin-sidebar" data-menu-open={mobileMenuOpen}>
       <div className="admin-sidebar-header">
         <NavLink to="/admin" className="admin-brand" aria-label="ERAVIQ Admin dashboard" onClick={closeMobileMenu}>
