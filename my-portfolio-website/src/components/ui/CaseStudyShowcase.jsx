@@ -20,17 +20,76 @@ function createMediaItem(item, index) {
     poster: item.poster || null,
     thumbnail: item.thumbnail || null,
     label: item.label || `Supporting view ${String(index + 1).padStart(2, "0")}`,
+    description: item.description || "",
     alt: item.alt || `Supporting project visual ${index + 1}`,
   };
 }
 
+function getYouTubeId(value = "") {
+  try {
+    const url = new URL(value);
+    if (url.hostname === "youtu.be") return url.pathname.slice(1).split("/")[0];
+    if (url.hostname === "youtube.com" || url.hostname.endsWith(".youtube.com") || url.hostname === "youtube-nocookie.com" || url.hostname.endsWith(".youtube-nocookie.com")) {
+      return url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] || "";
+    }
+  } catch { /* Invalid URLs are skipped before rendering. */ }
+  return "";
+}
+
+function createVideoReference(reference, index) {
+  if (!reference?.url) return null;
+  try {
+    const parsedUrl = new URL(reference.url);
+    if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") return null;
+  } catch { return null; }
+  const youtubeId = getYouTubeId(reference.url);
+  return {
+    id: reference.id || `video-reference-${index + 1}`,
+    mediaType: "external-video",
+    src: reference.url,
+    poster: reference.thumbnail || (youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : null),
+    label: reference.title || "Video reference",
+    description: reference.description || "",
+    alt: reference.title || "Video reference",
+  };
+}
+
+function getExternalVideoSource(url = "") {
+  const youtubeId = getYouTubeId(url);
+  if (youtubeId) return `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+    const vimeoId = (parsed.hostname === "vimeo.com" || parsed.hostname.endsWith(".vimeo.com")) && parsed.pathname.match(/\/(?:video\/)?(\d+)/)?.[1];
+    if (vimeoId) return `https://player.vimeo.com/video/${vimeoId}?autoplay=1`;
+    return parsed.href;
+  } catch { return ""; }
+}
+
+function isDirectVideo(url = "") {
+  return /\.(?:mp4|webm|mov|m4v)(?:$|[?#])/i.test(url);
+}
+
 function MediaVisual({ asset, projectTitle, isTransitioning }) {
   const backdrop =
-    asset.mediaType === "video"
+    asset.mediaType === "video" || asset.mediaType === "external-video"
       ? asset.poster || asset.thumbnail
       : asset.src;
 
-  if (asset.mediaType === "video") {
+  if (asset.mediaType === "external-video" && !isDirectVideo(asset.src)) {
+    return <iframe
+      className="case-study-showcase-media case-study-showcase-embed"
+      src={getExternalVideoSource(asset.src)}
+      title={`${asset.label} — ${projectTitle}`}
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      tabIndex={isTransitioning ? -1 : 0}
+    />;
+  }
+
+  if (asset.mediaType === "video" || asset.mediaType === "external-video") {
     return (
       <>
         {backdrop && (
@@ -50,7 +109,7 @@ function MediaVisual({ asset, projectTitle, isTransitioning }) {
           controlsList="nodownload"
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           aria-label={asset.alt || `${projectTitle} - ${asset.label}`}
           tabIndex={isTransitioning ? -1 : 0}
         />
@@ -111,10 +170,11 @@ export default function CaseStudyShowcase({ project }) {
       thumbnail: project.mainThumbnail || null,
       label:
         mainMediaType === "video"
-          ? "Video preview"
+          ? project.media?.video?.label || "Video preview"
           : project.category === "Web Development"
             ? "Primary screen"
             : "Main artwork",
+      description: mainMediaType === "video" ? project.media?.video?.description || "" : "",
       alt: project.title,
     };
     const sourceItems =
@@ -122,14 +182,23 @@ export default function CaseStudyShowcase({ project }) {
       (project.gallery || [])
         .filter((image) => image !== mainImage)
         .map((image) => ({ image }));
-    const supporting = sourceItems
+    const sourceAssets = sourceItems
       .map(createMediaItem)
-      .filter((asset) => asset.src && asset.src !== mainImage);
+      .filter((asset) => asset.src && asset.src !== primary.src);
+    const supporting = sourceAssets.filter((asset) => asset.mediaType === "image");
+    const uploadedVideos = sourceAssets.filter((asset) => asset.mediaType === "video");
+    const externalReferences = Array.isArray(project.media?.videoReferences)
+      ? project.media.videoReferences
+      : Array.isArray(project.videoReferences) ? project.videoReferences : [];
+    const externalVideos = externalReferences
+      .map(createVideoReference)
+      .filter(Boolean);
 
-    return [primary, ...supporting];
+    return [primary, ...supporting, ...uploadedVideos, ...externalVideos];
   }, [project]);
 
-  const supportingItems = mediaItems.slice(1);
+  const supportingItems = mediaItems.filter((asset) => asset.type !== "main" && asset.mediaType === "image");
+  const videoItems = mediaItems.filter((asset) => asset.mediaType === "video" || asset.mediaType === "external-video");
   const defaultIndex = Math.max(0, mediaItems.findIndex((asset) => asset.mediaType === "video"));
   const currentAsset =
     mediaItems[transition?.index ?? displayedIndex] || mediaItems[0];
@@ -268,7 +337,7 @@ export default function CaseStudyShowcase({ project }) {
   const moveLightbox = (direction) => {
     if (lightboxIndex === null || supportingItems.length === 0) return;
     const next = (lightboxIndex + direction + supportingItems.length) % supportingItems.length;
-    selectAsset(next + 1, false);
+    selectAsset(mediaItems.indexOf(supportingItems[next]), false);
     setLightboxIndex(next);
   };
   moveLightboxRef.current = moveLightbox;
@@ -382,7 +451,7 @@ export default function CaseStudyShowcase({ project }) {
         <div className="case-study-showcase-main-column">
           <div
             className={`case-study-showcase-stage${
-              currentAsset.mediaType === "video" ? " is-video" : ""
+              currentAsset.mediaType === "video" || currentAsset.mediaType === "external-video" ? " is-video" : ""
             }`}
             role="group"
             aria-label={`${project.title} main media`}
@@ -421,7 +490,7 @@ export default function CaseStudyShowcase({ project }) {
             </span>
             {transition && (
               <span className="case-study-showcase-stage-transition" aria-hidden="true">
-                <ImageIcon size={15} />
+                {mediaItems[transition.index]?.mediaType === "video" || mediaItems[transition.index]?.mediaType === "external-video" ? <Play size={15} /> : <ImageIcon size={15} />}
               </span>
             )}
           </div>
@@ -429,6 +498,7 @@ export default function CaseStudyShowcase({ project }) {
           <div className="case-study-showcase-caption">
             <span>{subcategory || service}{project.duration ? ` · ${project.duration}` : ""}</span>
             <strong>{project.title}</strong>
+            {currentAsset.description && <p className="case-study-showcase-media-description">{currentAsset.description}</p>}
           </div>
         </div>
 
@@ -441,7 +511,7 @@ export default function CaseStudyShowcase({ project }) {
             onPointerLeave={restoreSelectedAsset}
           >
             {visibleSupportingItems.map((asset, index) => {
-              const mediaIndex = index + 1;
+              const mediaIndex = mediaItems.indexOf(asset);
               const preview =
                 asset.thumbnail ||
                 asset.poster ||
@@ -464,7 +534,7 @@ export default function CaseStudyShowcase({ project }) {
                   >
                     <span className="case-study-showcase-support-image">
                       {preview ? (
-                        <img src={preview} alt="" aria-hidden="true" loading="lazy" />
+                        <AsyncImage src={preview} alt="" aria-hidden="true" loading="lazy" />
                       ) : (
                         <span className="case-study-support-placeholder" aria-hidden="true">
                           <Video size={20} />
@@ -510,6 +580,30 @@ export default function CaseStudyShowcase({ project }) {
           </div>
         )}
       </div>
+      {videoItems.length > 0 && <div className="case-study-video-references" role="group" aria-label={`Video references for ${project.title}`}>
+        <p>Video References</p>
+        <div className="case-study-video-reference-list">
+          {videoItems.map((asset) => {
+            const mediaIndex = mediaItems.indexOf(asset);
+            const preview = asset.poster || asset.thumbnail;
+            const isSelected = selectedIndex === mediaIndex;
+            return <button
+              className="case-study-video-reference"
+              type="button"
+              key={asset.id}
+              aria-label={`Show ${asset.label} in main preview`}
+              aria-pressed={isSelected}
+              onClick={() => selectAsset(mediaIndex, false)}
+            >
+              <span className="case-study-video-reference-thumb">
+                {preview ? <AsyncImage src={preview} alt="" aria-hidden="true" loading="lazy" /> : <Video size={20} aria-hidden="true" />}
+                <span className="case-study-video-reference-play"><Play size={17} fill="currentColor" aria-hidden="true" /></span>
+              </span>
+              {asset.label && <span className="case-study-video-reference-title">{asset.label}</span>}
+            </button>;
+          })}
+        </div>
+      </div>}
       {lightboxIndex !== null && supportingItems[lightboxIndex] && (
         <div
           className="case-study-lightbox"

@@ -59,6 +59,10 @@
 .detail-skeleton-media > .skeleton-fill { border-radius: 20px; }
 .detail-skeleton-thumbs { display: grid; grid-auto-rows: 1fr; gap: 12px; }
 .skeleton-thumb { min-height: 0; border-radius: 15px; }
+.detail-skeleton-video-references { display: grid; gap: 11px; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.detail-skeleton-video-references > .skeleton-tag { width: 110px; height: 10px; }
+.detail-skeleton-video-references > div { display: flex; gap: 12px; }
+.detail-skeleton-video-references .ui-skeleton { width: 92px; height: 92px; flex: 0 0 92px; border-radius: 12px; }
 .detail-skeleton-narrative { display: grid; gap: 10px; max-width: 780px; padding: 64px 0; }
 .detail-skeleton-related { padding: 40px 0 80px; }
 .detail-skeleton-related > .skeleton-heading { margin-bottom: 24px; }

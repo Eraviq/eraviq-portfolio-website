@@ -53,7 +53,7 @@ const fromFirestore = (snapshot) => {
     || (main?.mediaType === "video" ? mainPoster : main?.url)
     || displayImage;
   const structuredAssets = collectMediaAssets(Object.fromEntries(
-    Object.entries(media).filter(([key]) => !["main", "cover", "thumbnail", "gallery"].includes(key)),
+    Object.entries(media).filter(([key]) => !["main", "cover", "thumbnail", "gallery", "videoReferences"].includes(key)),
   ));
   const seenUrls = new Set([main?.url, media.main?.url, media.cover?.url, media.frontCover?.url].filter(Boolean));
   const gallery = [...legacyGallery, ...structuredAssets].filter((asset) => {
@@ -178,6 +178,24 @@ export const projectService = {
     };
     if (id) await updateDoc(doc(db, COLLECTION, id), payload);
     else await addDoc(collection(db, COLLECTION), payload);
+  },
+  async deleteVideoReference(projectId, reference) {
+    const [{ doc, runTransaction }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);
+    const projectRef = doc(db, COLLECTION, projectId);
+    const identity = reference?.id ? (item) => item?.id === reference.id : (item) => item?.url === reference?.url;
+    return runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(projectRef);
+      if (!snapshot.exists()) throw new Error("Project could not be found.");
+      const media = snapshot.data().media || {};
+      const references = Array.isArray(media.videoReferences) ? media.videoReferences : [];
+      let removed = false;
+      const nextReferences = references.filter((item) => {
+        if (!removed && identity(item)) { removed = true; return false; }
+        return true;
+      });
+      if (removed) transaction.update(projectRef, { "media.videoReferences": nextReferences });
+      return removed;
+    });
   },
   async deleteProject(id) {
     const [{ deleteDoc, doc }, db] = await Promise.all([import("firebase/firestore"), getConfiguredDatabase()]);

@@ -245,7 +245,7 @@ export default function AdminProjectEditorPage() {
             ))}
           </div>
           <section className="admin-project-form-media">
-            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => {
+            <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} projectId={projectId} onChange={(media) => setProject((current) => {
               const nextPrimary = readPath(media, formConfig.media.primaryKey) || media.main || media.cover;
               const canAnimate = isImageAsset(nextPrimary) && isImageAsset(media.thumbnail);
               return { ...current, media, animatedCover: canAnimate && current.animatedCover };

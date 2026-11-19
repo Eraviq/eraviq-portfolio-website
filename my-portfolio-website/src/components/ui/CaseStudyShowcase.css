@@ -98,6 +98,16 @@
     0 20px 48px -32px rgba(0, 0, 0, 0.82),
     0 0 32px rgba(245, 158, 11, 0.045);
 }
+.case-study-showcase-stage.is-video::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0.025) 20%, rgba(255, 255, 255, 0.075) 40%, rgba(255, 255, 255, 0.025) 60%);
+  background-size: 220% 100%;
+  animation: case-study-video-skeleton 1.8s ease-in-out infinite;
+}
+@keyframes case-study-video-skeleton { to { background-position: -120% 0; } }
 
 .case-study-showcase-layout--web .case-study-showcase-stage {
   height: clamp(320px, 35vw, 440px);
@@ -150,6 +160,11 @@
   object-position: center;
   filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.4));
 }
+.case-study-showcase-embed {
+  padding: 0;
+  border: 0;
+  background: #08090d;
+}
 
 .case-study-showcase-stage-shade {
   position: absolute;
@@ -200,6 +215,7 @@
 
 .case-study-showcase-caption {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
@@ -223,6 +239,97 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.case-study-showcase-media-description {
+  flex: 0 0 100%;
+  margin: -3px 0 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.case-study-video-references {
+  margin-top: 24px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.case-study-video-references > p {
+  margin: 0 0 12px;
+  color: var(--text-subtle);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.case-study-video-reference-list {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 7px;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-width: thin;
+}
+.case-study-video-reference {
+  display: grid;
+  flex: 0 0 96px;
+  justify-items: stretch;
+  gap: 7px;
+  width: 96px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+}
+.case-study-video-reference-thumb {
+  position: relative;
+  display: grid;
+  width: 96px;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.13), transparent 70%), #101117;
+  color: var(--accent);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+.case-study-video-reference-thumb > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.case-study-video-reference-play {
+  position: absolute;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding-left: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  border-radius: 50%;
+  background: rgba(9, 10, 15, 0.7);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.case-study-video-reference-title {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.case-study-video-reference:hover .case-study-video-reference-thumb,
+.case-study-video-reference[aria-pressed="true"] .case-study-video-reference-thumb {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18), 0 7px 18px rgba(0, 0, 0, 0.22);
+}
+.case-study-video-reference[aria-pressed="true"] .case-study-video-reference-title { color: var(--accent); }
+.case-study-video-reference:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
 
 .case-study-showcase-support {
   display: grid;
@@ -508,15 +615,21 @@
     max-width: 100%;
     text-align: left;
   }
+  .case-study-video-references { margin-top: 18px; }
+  .case-study-video-reference { flex-basis: 84px; width: 84px; }
+  .case-study-video-reference-thumb { width: 84px; border-radius: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .case-study-showcase-stage.is-video::before { animation: none; }
   .case-study-showcase-support-card,
   .case-study-showcase-support-image > img,
   .case-study-live-demo,
   .case-study-showcase-support-arrow {
     transition: none;
   }
+  .case-study-video-reference-thumb,
+  .case-study-video-reference-title { transition: none; }
 }
 
 /* Presentation follows the same service/subcategory values stored with each project. */

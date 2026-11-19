@@ -29,6 +29,7 @@ export function ProjectDetailSkeleton() {
           <SkeletonBlock className="skeleton-fill" />
           <div className="detail-skeleton-thumbs">{Array.from({ length: 3 }, (_, index) => <SkeletonBlock key={index} className="skeleton-thumb" />)}</div>
         </div>
+        <div className="detail-skeleton-video-references"><SkeletonBlock className="skeleton-tag" /><div>{Array.from({ length: 3 }, (_, index) => <SkeletonBlock key={index} />)}</div></div>
         <div className="detail-skeleton-narrative"><SkeletonBlock className="skeleton-heading" /><SkeletonBlock className="skeleton-line" /><SkeletonBlock className="skeleton-line" /><SkeletonBlock className="skeleton-line skeleton-line--medium" /></div>
         <div className="detail-skeleton-related"><SkeletonBlock className="skeleton-heading" /><div>{Array.from({ length: 3 }, (_, index) => <ProjectCardSkeleton key={index} />)}</div></div>
       </div>
