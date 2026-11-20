@@ -4,7 +4,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { Eye, EyeOff } from "lucide-react";
 import { auth, isFirebaseConfigured } from "../../firebase/firebase";
 import { useAdminAuth } from "../hooks/useAdminAuth";
-import { clearAdminSessionMarker, markAdminSessionActive } from "../auth/AuthProvider";
+import { clearAdminSessionMarker, markAdminSessionActive } from "../auth/sessionMarkers";
 import AdminBrandLogo from "../components/AdminBrandLogo";
 import "../styles/admin.css";
 

@@ -1,21 +1,19 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Trash2, Upload } from "lucide-react";
 import { uploadMedia } from "../services/cloudinaryService";
+import { readPath, writePath } from "../utils/objectPath";
 import AsyncImage from "../../components/ui/AsyncImage";
 
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/gif";
-const readPath = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
-const writePath = (object, path, value) => {
-  const [key, ...rest] = path.split(".");
-  return rest.length ? { ...object, [key]: writePath(object[key] || {}, rest.join("."), value) } : { ...object, [key]: value };
-};
 
 export default function ProjectMediaManager({ media, category, subcategory, mediaConfig, onChange }) {
   const [uploading, setUploading] = useState({});
   const [error, setError] = useState("");
   const [kindSelections, setKindSelections] = useState({});
   const mediaRef = useRef(media);
-  mediaRef.current = media;
+  useLayoutEffect(() => {
+    mediaRef.current = media;
+  }, [media]);
   const primary = readPath(media, mediaConfig.primaryKey) || media.main || media.cover;
   const thumbnail = media.thumbnail;
 

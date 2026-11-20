@@ -1,19 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { browserSessionPersistence, onAuthStateChanged, setPersistence, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { Clock3, LogOut } from "lucide-react";
 import { auth, db, isFirebaseConfigured } from "../../firebase/firebase";
 import { AuthContext } from "./authContext";
+import {
+  clearAdminSessionMarker,
+  SESSION_KEY,
+  SESSION_STARTED_KEY,
+} from "./sessionMarkers";
 
-const SESSION_KEY = "eraviq-admin-auth-session";
-const SESSION_STARTED_KEY = "eraviq-admin-session-started-at";
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const WARNING_DURATION_SECONDS = 30;
-const MAX_SESSION_MS = 4 * 60 * 60 * 1000;
+const MAX_SESSION_WARNING_SECONDS = 30;
+// TODO: Make the maximum session lifetime configurable through admin policy.
+const MAX_SESSION_MS = 60 * 60 * 1000;
 const AUTH_STORAGE_KEY = /firebase|eraviq-admin-auth-session|eraviq-admin-session-started-at/i;
 const SESSION_EXPIRED_MESSAGE = "Your session has expired. Please sign in again.";
-const MAX_SESSION_MESSAGE = "For your security, your 4-hour admin session has ended. Please sign in again.";
+const MAX_SESSION_MESSAGE = "For your security, your 1-hour admin session has ended. Please sign in again.";
 
 const getStoredSessionStart = () => {
   try {
@@ -28,9 +33,20 @@ const ensureStoredSessionStart = () => {
   const existing = getStoredSessionStart();
   if (existing) return existing;
   const startedAt = Date.now();
-  try { window.sessionStorage.setItem(SESSION_STARTED_KEY, String(startedAt)); }
-  catch { /* In-memory timing still applies for this page session. */ }
+  try {
+    window.sessionStorage.setItem(SESSION_STARTED_KEY, String(startedAt));
+  } catch {
+    // In-memory timing still applies for this page session.
+  }
   return startedAt;
+};
+
+const hasSessionMarker = () => {
+  try {
+    return window.sessionStorage.getItem(SESSION_KEY) === "active";
+  } catch {
+    return false;
+  }
 };
 
 const clearAuthenticationStorage = () => {
@@ -46,25 +62,6 @@ const clearAuthenticationStorage = () => {
   });
 };
 
-const hasSessionMarker = () => {
-  try { return window.sessionStorage.getItem(SESSION_KEY) === "active"; }
-  catch { return false; }
-};
-
-export const markAdminSessionActive = () => {
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, "active");
-    window.sessionStorage.setItem(SESSION_STARTED_KEY, String(Date.now()));
-  } catch { /* Firebase session persistence still limits this to the browser session. */ }
-};
-
-export const clearAdminSessionMarker = () => {
-  try {
-    window.sessionStorage.removeItem(SESSION_KEY);
-    window.sessionStorage.removeItem(SESSION_STARTED_KEY);
-  } catch { /* Ignore unavailable session storage. */ }
-};
-
 export default function AuthProvider({ children }) {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -74,11 +71,16 @@ export default function AuthProvider({ children }) {
   const [retryVersion, setRetryVersion] = useState(0);
   const [sessionStartedAt, setSessionStartedAt] = useState(null);
   const [sessionWarningSeconds, setSessionWarningSeconds] = useState(null);
+  const [maximumWarningSeconds, setMaximumWarningSeconds] = useState(null);
+  const userUid = user?.uid;
   const sessionStartedAtRef = useRef(null);
   const sessionEndingRef = useRef(false);
   const isAdminRef = useRef(false);
   const resetIdleTimerRef = useRef(() => {});
-  isAdminRef.current = isAdmin;
+
+  useLayoutEffect(() => {
+    isAdminRef.current = isAdmin;
+  }, [isAdmin]);
 
   const logout = useCallback(async () => {
     sessionEndingRef.current = true;
@@ -86,6 +88,7 @@ export default function AuthProvider({ children }) {
     sessionStartedAtRef.current = null;
     setSessionStartedAt(null);
     setSessionWarningSeconds(null);
+    setMaximumWarningSeconds(null);
     setUser(null);
     setIsAdmin(false);
     setAuthorizationStatus("signed-out");
@@ -180,6 +183,7 @@ export default function AuthProvider({ children }) {
           sessionStartedAtRef.current = null;
           setSessionStartedAt(null);
           setSessionWarningSeconds(null);
+          setMaximumWarningSeconds(null);
           clearAdminSessionMarker();
           return;
         }
@@ -226,11 +230,14 @@ export default function AuthProvider({ children }) {
   }, [expireSession, retryVersion]);
 
   useEffect(() => {
-    if (!user || !sessionStartedAt) return undefined;
+    if (!userUid || !sessionStartedAt) return undefined;
     let idleTimeoutId;
     let warningIntervalId;
+    let maximumWarningTimeoutId;
+    let maximumWarningIntervalId;
     let maximumTimeoutId;
     let warningActive = false;
+    let maximumWarningActive = false;
     let lastContinuousActivityAt = 0;
     let idleExpiresAt = Date.now() + IDLE_TIMEOUT_MS;
     const maximumExpiresAt = sessionStartedAt + MAX_SESSION_MS;
@@ -240,6 +247,25 @@ export default function AuthProvider({ children }) {
       warningIntervalId = undefined;
       warningActive = false;
       setSessionWarningSeconds(null);
+    };
+
+    const updateMaximumCountdown = () => {
+      const secondsRemaining = Math.max(0, Math.ceil((maximumExpiresAt - Date.now()) / 1000));
+      if (secondsRemaining <= 0) {
+        expireSession("maximum");
+        return;
+      }
+      if (isAdminRef.current) setMaximumWarningSeconds(secondsRemaining);
+    };
+
+    const startMaximumWarning = () => {
+      if (maximumWarningActive) return;
+      if (expireIfRequired()) return;
+      maximumWarningActive = true;
+      if (isAdminRef.current) {
+        setMaximumWarningSeconds(Math.max(1, Math.ceil((maximumExpiresAt - Date.now()) / 1000)));
+      }
+      maximumWarningIntervalId = window.setInterval(updateMaximumCountdown, 1000);
     };
 
     const expireIfRequired = () => {
@@ -300,6 +326,9 @@ export default function AuthProvider({ children }) {
 
     const handleDeadlineCheck = () => {
       if (expireIfRequired()) return;
+      if (!maximumWarningActive && Date.now() >= maximumExpiresAt - MAX_SESSION_WARNING_SECONDS * 1000) {
+        startMaximumWarning();
+      }
       if (!warningActive && Date.now() >= idleExpiresAt - WARNING_DURATION_SECONDS * 1000) startWarning();
     };
 
@@ -310,18 +339,24 @@ export default function AuthProvider({ children }) {
     scheduleIdleWarning();
 
     const maxRemaining = maximumExpiresAt - Date.now();
+    maximumWarningTimeoutId = window.setTimeout(
+      startMaximumWarning,
+      Math.max(0, maxRemaining - MAX_SESSION_WARNING_SECONDS * 1000),
+    );
     maximumTimeoutId = window.setTimeout(() => expireSession("maximum"), Math.max(0, maxRemaining));
 
     return () => {
       window.clearTimeout(idleTimeoutId);
       window.clearInterval(warningIntervalId);
+      window.clearTimeout(maximumWarningTimeoutId);
+      window.clearInterval(maximumWarningIntervalId);
       window.clearTimeout(maximumTimeoutId);
       activityEvents.forEach((eventName) => document.removeEventListener(eventName, handleActivity, true));
       document.removeEventListener("visibilitychange", handleDeadlineCheck);
       window.removeEventListener("pageshow", handleDeadlineCheck);
       if (resetIdleTimerRef.current === resetIdleTimer) resetIdleTimerRef.current = () => {};
     };
-  }, [expireSession, sessionStartedAt, user?.uid]);
+  }, [expireSession, sessionStartedAt, userUid]);
 
   const staySignedIn = useCallback(() => resetIdleTimerRef.current(), []);
   const logOutFromWarning = useCallback(async () => {
@@ -339,18 +374,34 @@ export default function AuthProvider({ children }) {
     logout,
   }), [user, isAdmin, authorizationStatus, loading, retry, logout]);
 
+  const maximumWarningVisible = maximumWarningSeconds !== null;
+  const warningCountdown = maximumWarningVisible
+    ? maximumWarningSeconds
+    : sessionWarningSeconds;
+
   return <AuthContext.Provider value={value}>
     {children}
-    {sessionWarningSeconds !== null && <div className="admin-modal-backdrop admin-session-warning-backdrop">
+    {warningCountdown !== null && <div className="admin-modal-backdrop admin-session-warning-backdrop">
       <section className="admin-confirm-dialog admin-session-warning" role="alertdialog" aria-modal="true" aria-labelledby="session-warning-title" aria-describedby="session-warning-message">
         <div className="admin-session-warning-icon"><Clock3 size={22} aria-hidden="true" /></div>
         <p className="admin-auth-eyebrow">SECURE ADMIN SESSION</p>
-        <h2 id="session-warning-title">Session Expiring</h2>
-        <p id="session-warning-message">For your security, your admin session will expire in 30 seconds due to inactivity.</p>
-        <p className="admin-session-countdown" role="status" aria-live="polite">Signing out in <strong>{sessionWarningSeconds}</strong> seconds</p>
+        <h2 id="session-warning-title">{maximumWarningVisible ? "Session Ending" : "Session Expiring"}</h2>
+        <p id="session-warning-message">
+          {maximumWarningVisible
+            ? "For your security, your admin session will expire in 30 seconds because it reached the 1-hour maximum lifetime. Please sign in again."
+            : "For your security, your admin session will expire in 30 seconds due to inactivity."}
+        </p>
+        <p className="admin-session-countdown" role="status" aria-live="polite">Signing out in <strong>{warningCountdown}</strong> seconds</p>
         <div>
-          <button className="admin-secondary" type="button" onClick={logOutFromWarning}><LogOut size={15} aria-hidden="true" /> Log Out</button>
-          <button className="admin-primary" type="button" autoFocus onClick={staySignedIn}>Stay Signed In</button>
+          {!maximumWarningVisible && <button className="admin-secondary" type="button" onClick={logOutFromWarning}><LogOut size={15} aria-hidden="true" /> Log Out</button>}
+          <button
+            className={maximumWarningVisible ? "admin-secondary" : "admin-primary"}
+            type="button"
+            autoFocus={!maximumWarningVisible}
+            onClick={maximumWarningVisible ? logOutFromWarning : staySignedIn}
+          >
+            {maximumWarningVisible ? "Log Out" : "Stay Signed In"}
+          </button>
         </div>
       </section>
     </div>}

@@ -1,9 +1,15 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { projectService } from "../../services/api";
+
+const createVideoReferenceId = () =>
+  globalThis.crypto?.randomUUID?.() ||
+  `video-reference-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export default function ProjectVideoReferences({ media, projectId, onChange }) {
   const mediaRef = useRef(media);
-  mediaRef.current = media;
+  useLayoutEffect(() => {
+    mediaRef.current = media;
+  }, [media]);
   const [removing, setRemoving] = useState({});
   const [error, setError] = useState("");
   const references = Array.isArray(media.videoReferences) ? media.videoReferences : [];
@@ -16,7 +22,7 @@ export default function ProjectVideoReferences({ media, projectId, onChange }) {
 
   const addReference = () => {
     if (references.length >= 3) return;
-    const id = globalThis.crypto?.randomUUID?.() || `video-reference-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const id = createVideoReferenceId();
     updateReferences([...references, { id, url: "", title: "", description: "", thumbnail: "" }]);
   };
 

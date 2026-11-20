@@ -4,6 +4,7 @@ import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { projectService } from "../../services/api";
 import { PROJECT_CATEGORIES, PROJECT_FORM_CONFIG } from "../config/projectFormConfig";
 import { useAdminAuth } from "../hooks/useAdminAuth";
+import { readPath, writePath } from "../utils/objectPath";
 import ProjectMediaManager, { ProjectExistingMedia } from "../components/ProjectMediaManager";
 import ProjectVideoReferences from "../components/ProjectVideoReferences";
 import { AdminProjectEditorSkeleton } from "../../components/ui/Skeletons";
@@ -62,11 +63,7 @@ const FIELD_DEFINITIONS = {
 const listValue = (value) => Array.isArray(value) ? value.join(", ") : typeof value === "string" ? value : "";
 const parseList = (value) => [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))];
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const readPath = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
-const writePath = (object, path, value) => {
-  const [key, ...rest] = path.split(".");
-  return rest.length ? { ...object, [key]: writePath(object[key] || {}, rest.join("."), value) } : { ...object, [key]: value };
-};
+const isImageAsset = (asset) => Boolean(asset?.url && (!asset.mediaType || asset.mediaType === "image"));
 
 export default function AdminProjectEditorPage() {
   const { projectId } = useParams();
@@ -80,8 +77,11 @@ export default function AdminProjectEditorPage() {
   const categoryConfig = PROJECT_FORM_CONFIG[project.category] || PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]];
   const formConfig = categoryConfig.subcategories.find((item) => item.value === project.subcategory) || categoryConfig.subcategories[0];
   const primaryMedia = readPath(project.media, formConfig.media.primaryKey) || project.media.main || project.media.cover;
-  const isImageAsset = (asset) => Boolean(asset?.url && (!asset.mediaType || asset.mediaType === "image"));
   const hasAnimatedCoverAssets = isImageAsset(primaryMedia) && isImageAsset(project.media.thumbnail);
+
+  const updateProjectMedia = (media) => {
+    setProject((current) => ({ ...current, media }));
+  };
 
   useEffect(() => {
     if (!projectId) return undefined;
@@ -252,8 +252,8 @@ export default function AdminProjectEditorPage() {
             })} />
           </section>
         </div>
-        <ProjectVideoReferences media={project.media} projectId={projectId} onChange={(media) => setProject((current) => ({ ...current, media }))} />
-        <ProjectExistingMedia media={project.media} onChange={(media) => setProject((current) => ({ ...current, media }))} />
+        <ProjectVideoReferences media={project.media} projectId={projectId} onChange={updateProjectMedia} />
+        <ProjectExistingMedia media={project.media} onChange={updateProjectMedia} />
         <section className="admin-form-section admin-project-publishing">
           <h2>Publishing</h2>
           <div className="admin-form-grid">
