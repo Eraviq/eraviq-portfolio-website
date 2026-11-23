@@ -17,12 +17,13 @@ export default function StudioHero() {
     if (motionPreference.matches) return undefined;
 
     const context = gsap.context(() => {
-      const introItems = gsap.utils.toArray(hero.querySelectorAll('[data-hero-motion="eyebrow"], [data-hero-motion="title"], [data-hero-motion="description"], [data-hero-motion="statement"], [data-hero-motion="actions"], [data-hero-motion="showcase"]'));
+      const introItems = gsap.utils.toArray(hero.querySelectorAll('[data-hero-motion="eyebrow"], [data-hero-motion="description"], [data-hero-motion="statement"], [data-hero-motion="actions"], [data-hero-motion="showcase"]'));
       const orbit = hero.querySelector(".studio-hero-orbit");
       const dot = hero.querySelector(".studio-hero-orbit span");
       const title = hero.querySelector(".studio-hero-title");
 
       gsap.set(introItems, { autoAlpha: 0, y: 22 });
+      gsap.set(title, { autoAlpha: 1, scale: 1, y: 0, clearProps: "visibility" });
       gsap.timeline({ defaults: { ease: "power2.out" } })
         .to(introItems, { autoAlpha: 1, y: 0, duration: 0.75, stagger: 0.1 });
 
@@ -34,13 +35,17 @@ export default function StudioHero() {
           trigger: hero,
           start: "top top",
           end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
-          scrub: 0.8,
+          scrub: true,
           pin: true,
           pinSpacing: true,
           invalidateOnRefresh: true,
         },
       })
-        .to(title, { scale: 0.88, autoAlpha: 0.78, transformOrigin: "left center", ease: "none" }, 0)
+        .fromTo(title,
+          { scale: 1, autoAlpha: 1, transformOrigin: "left center" },
+          { scale: 0.88, autoAlpha: 0.78, transformOrigin: "left center", ease: "none", immediateRender: false },
+          0
+        )
         .to(hero, { "--studio-hero-bg-next": "#01DCC8", ease: "none" }, 0);
     }, hero);
 

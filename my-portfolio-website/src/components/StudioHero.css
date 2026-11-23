@@ -160,10 +160,112 @@
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
 }
 
-@media (max-width: 600px) {
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .studio-hero-title {
+    font-size: clamp(7rem, 12vw, 10.5rem);
+  }
+
+  .studio-hero-statement {
+    font-size: clamp(3rem, 4.8vw, 4.2rem);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .studio-hero {
+    padding: clamp(112px, 15vh, 148px) clamp(36px, 6vw, 64px) 32px;
+  }
+
+  .studio-hero-content {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+    column-gap: clamp(28px, 5vw, 56px);
+    align-items: center;
+  }
+
+  .studio-hero-eyebrow {
+    grid-column: 1 / -1;
+  }
+
+  .studio-hero-heading-row {
+    display: contents;
+  }
+
+  .studio-hero-description {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: 280px;
+    padding-left: 16px;
+    font-size: clamp(0.96rem, 1.45vw, 1.08rem);
+  }
+
+  .studio-hero-title {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: clamp(6.2rem, 12vw, 8.2rem);
+    letter-spacing: -0.085em;
+    line-height: 0.82;
+  }
+
+  .studio-hero-orbit {
+    width: clamp(220px, 29vw, 320px);
+    top: 10%;
+    right: 2%;
+    opacity: 0.42;
+  }
+
+  .studio-hero-lower-row {
+    display: contents;
+  }
+
+  .studio-hero-statement {
+    position: relative;
+    grid-column: 1;
+    grid-row: 3;
+    font-size: clamp(2.8rem, 5.1vw, 3.8rem);
+    margin-top: clamp(40px, 6vh, 58px);
+    padding-top: clamp(28px, 4vh, 38px);
+    border-top: 0;
+  }
+
+  .studio-hero-statement::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(166.667% + clamp(28px, 5vw, 56px) * 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .studio-hero-actions {
+    grid-column: 2;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: end;
+    align-self: start;
+    width: min(100%, 240px);
+    gap: 12px;
+    margin-top: clamp(40px, 6vh, 58px);
+    padding-top: clamp(28px, 4vh, 38px);
+  }
+
+  .studio-hero-actions > * {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .studio-hero-showcase {
+    min-height: clamp(88px, 12vh, 124px);
+  }
+}
+
+@media (max-width: 767px) {
   .studio-hero {
     min-height: 100svh;
-    padding: 108px 20px 28px;
+    padding: clamp(104px, 15vh, 132px) clamp(20px, 5vw, 32px) 28px;
   }
 
   .studio-hero-heading-row,
@@ -174,21 +276,42 @@
     flex-direction: column;
   }
 
+  .studio-hero-eyebrow {
+    margin-bottom: clamp(30px, 8vw, 46px);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+  }
+
+  .studio-hero-title {
+    max-width: 100%;
+    font-size: clamp(3.35rem, 16vw, 7.2rem);
+    letter-spacing: -0.09em;
+    line-height: 0.88;
+  }
+
   .studio-hero-description {
-    max-width: 400px;
+    max-width: 36rem;
     margin-top: 16px;
+    padding-left: 14px;
+    font-size: clamp(0.96rem, 3.7vw, 1.08rem);
   }
 
   .studio-hero-lower-row {
-    gap: 26px;
-    margin-top: 34px;
-    padding-top: 28px;
+    width: 100%;
+    gap: clamp(24px, 7vw, 38px);
+    margin-top: clamp(32px, 8vw, 48px);
+    padding-top: clamp(24px, 6vw, 32px);
+  }
+
+  .studio-hero-statement {
+    font-size: clamp(2.1rem, 9vw, 3.7rem);
   }
 
   .studio-hero-orbit {
-    top: 15%;
-    right: -32%;
-    opacity: 0.6;
+    width: clamp(190px, 58vw, 300px);
+    top: 18%;
+    right: -22%;
+    opacity: 0.45;
   }
 
   .studio-hero-grid {
@@ -198,6 +321,36 @@
   .studio-hero-actions {
     align-items: stretch;
     flex-direction: column;
-    width: min(100%, 360px);
+    width: min(100%, 380px);
+  }
+
+  .studio-hero-actions > * {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .studio-hero-showcase {
+    min-height: clamp(76px, 16vw, 112px);
+    margin-top: auto;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (max-width: 359px) {
+  .studio-hero {
+    padding-inline: 16px;
+  }
+
+  .studio-hero-title {
+    font-size: clamp(3rem, 16vw, 3.5rem);
+  }
+
+  .studio-hero-eyebrow {
+    letter-spacing: 0.08em;
+  }
+
+  .studio-hero-showcase-line {
+    margin-inline: 9px;
   }
 }
