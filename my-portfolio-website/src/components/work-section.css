@@ -45,7 +45,9 @@
   margin: 0 auto 20px;
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 158, 11, 0.08);
+  box-shadow:
+    0 20px 50px -15px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(245, 158, 11, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
 }
@@ -74,12 +76,15 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(9, 10, 15, 0.95) 0%,
-    rgba(9, 10, 15, 0.55) 40%,
-    rgba(9, 10, 15, 0.08) 100%
-  );
+  background:
+    radial-gradient(
+      circle at 45% 80%,
+      rgba(9, 10, 15, 0.65) 0%,
+      rgba(9, 10, 15, 0.35) 60%,
+      transparent 75%
+    ),
+    linear-gradient(75deg, rgba(9, 10, 15, 0.35) 30%, transparent 60%);
+  backdrop-filter: blur(2px);
   pointer-events: none;
 }
 
@@ -106,15 +111,16 @@
 
 .category {
   background: var(--accent);
-  color: #0b0c10;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: 9999px;
 }
-
+.category p {
+  color: #0b0c10;
+}
 .tags {
   display: flex;
   gap: 8px;
@@ -160,19 +166,45 @@
 
 /* Pulse on inquire button */
 .detail-btn .btn-outline {
-  animation: inquirePulseSubtle 3.8s ease-in-out infinite;
+  animation: inquirePulseSubtl 3.8s ease-in-out infinite;
 }
 
 .detail-btn .btn-outline:hover {
   animation: none;
 }
 
-@keyframes inquirePulseSubtle {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.0);
+/* .detail-btn .btn-outline {
+  animation: inquirePulseSubtle 1.6s ease-in-out infinite;
+} */
+
+/* @keyframes inquirePulseSubtle {
+  0% {
+    opacity: 1;
+    background: var(--accent);
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.6;
+    background: rgb(5, 139, 192);
+    color: var(--accent);
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    background: var(--accent);
+    transform: scale(1);
+  }
+} */
+
+@keyframes inquirePulseSubtl {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.12);
+    box-shadow: 0 0 0 5px rgba(3, 216, 231, 0.295);
   }
 }
 

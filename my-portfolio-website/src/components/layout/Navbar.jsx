@@ -56,7 +56,7 @@ export default function Navbar() {
           {/* Brand Logo */}
           <Link to="/" className="navbar-brand" aria-label="ERAVIQ Home">
             <img src={logoImg} alt="ERAVIQ" className="navbar-logo-img" />
-            {/* <span className="navbar-brand-name">ERAVIQ</span> */}
+
             <span className="navbar-brand-badge">STUDIO</span>
           </Link>
 

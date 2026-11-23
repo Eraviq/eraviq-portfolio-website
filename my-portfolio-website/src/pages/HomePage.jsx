@@ -1,4 +1,4 @@
-import HeroSection from "../components/hero-section";
+import StudioHero from "../components/StudioHero";
 import AboutSection from "../components/about-section";
 import ServicesSection from "../components/services-section";
 import WorkSection from "../components/work-section";
@@ -8,7 +8,8 @@ import ContactSection from "../components/contact-section";
 export default function HomePage() {
   return (
     <div className="home-page-root">
-      <HeroSection />
+      <StudioHero />
+      {/* Previous hero preserved for easy restoration: <HeroSection /> from ../components/hero-section */}
       <AboutSection />
       <ServicesSection showForm={false} />
       <WorkSection />

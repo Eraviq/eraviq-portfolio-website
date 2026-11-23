@@ -12,18 +12,19 @@
   position: relative;
   overflow: visible;
   isolation: isolate;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.25s ease,
-              border-color 0.25s ease,
-              color 0.25s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
   line-height: 1;
   white-space: nowrap;
 }
 
 /* Glow layer rendered BEHIND the content via pseudo-element */
 .btn-premium::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -149,8 +150,12 @@
 }
 
 @keyframes btnSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .btn-icon-wrap {
@@ -163,4 +168,11 @@
 .is-loading {
   pointer-events: none;
   opacity: 0.75;
+}
+
+@media (max-width: 395px) {
+  .btn-lg {
+    padding: 12px 28px;
+    font-size: 0.8rem;
+  }
 }

@@ -12,7 +12,11 @@
 
 .service-card-item.featured-service {
   border-color: rgba(245, 158, 11, 0.4);
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, rgba(18, 20, 29, 0.75) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 158, 11, 0.06) 0%,
+    rgba(18, 20, 29, 0.75) 100%
+  );
 }
 
 /* Badge: positioned absolutely at top — animated horizontally via GSAP */
@@ -42,8 +46,8 @@
 }
 
 .service-icon-box {
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   border-radius: 14px;
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.25);
@@ -52,7 +56,10 @@
   justify-content: center;
   margin-bottom: 20px;
   color: var(--accent);
-  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease;
   flex-shrink: 0;
 }
 
@@ -150,8 +157,12 @@
   padding: 10px 16px;
   border-radius: 10px;
   text-decoration: none;
-  transition: background 0.25s ease, border-color 0.25s ease,
-              color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
 }
 
 .btn-service-inquire:hover {
@@ -171,7 +182,10 @@
   padding: 10px 14px;
   border-radius: 10px;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
   white-space: nowrap;
 }
 
@@ -185,6 +199,11 @@
 .btn-service-whatsapp:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+@media (max-width: 769px) {
+  .btn-service-inquire {
+    font-size: 0.85rem;
+  }
 }
 
 @media (max-width: 480px) {

@@ -13,7 +13,7 @@ export default function ServicesPage() {
   const [activeTab, setActiveTab] = useState(services[0].id);
   const serviceTabsRef = useRef(null);
 
-  const currentService = services.find((s) => s.id === activeTab) || services[0];
+  const currentService = services.find((service) => service.id === activeTab) || services[0];
 
   return (
     <div className="services-page-root">

@@ -340,4 +340,13 @@
   .cta-headline {
     font-size: 1.3rem;
   }
+  .copyright-text,
+  .credit-text {
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+  }
+  .btn-cta-primary,
+  .btn-cta-secondary {
+    padding: 10px 28px;
+  }
 }

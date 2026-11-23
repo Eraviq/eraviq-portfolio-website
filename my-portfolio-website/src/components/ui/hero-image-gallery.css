@@ -25,6 +25,20 @@
   object-position: center;
 }
 
+.image-gallery-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.14),
+    rgba(0, 0, 0, 0.04) 48%,
+    rgba(0, 0, 0, 0.18)
+  );
+}
+
 @media (max-width: 1100px) {
   .image-gallery-container {
     height: clamp(210px, 30vw, 300px);

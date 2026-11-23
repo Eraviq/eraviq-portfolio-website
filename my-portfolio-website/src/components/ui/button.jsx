@@ -7,7 +7,7 @@ const Button = ({
   onClick,
   type = "button",
   variant = "primary", // primary | accent | outline | ghost
-  size = "md", // sm | md | lg
+  size = "md", // sm | md | lg (lg refine @ 360p)
   disabled = false,
   loading = false,
   loadingText = "Loading...",
@@ -61,7 +61,9 @@ const Button = ({
         className={combinedClasses}
         aria-label={ariaLabel || text}
         {...unavailableProps}
-        onClick={disabled || loading ? (event) => event.preventDefault() : undefined}
+        onClick={
+          disabled || loading ? (event) => event.preventDefault() : undefined
+        }
         {...rest}
       >
         {content}
@@ -78,7 +80,9 @@ const Button = ({
         rel={rel || "noopener noreferrer"}
         aria-label={ariaLabel || text}
         {...unavailableProps}
-        onClick={disabled || loading ? (event) => event.preventDefault() : undefined}
+        onClick={
+          disabled || loading ? (event) => event.preventDefault() : undefined
+        }
         {...rest}
       >
         {content}

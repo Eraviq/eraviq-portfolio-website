@@ -5,7 +5,7 @@ export const studioConfig = {
   founder: "Clement Timothy",
   founderRole: "Creative Director & Lead Designer",
   bio: "ERAVIQ is an independent creative studio founded by Clement Timothy. We partner with ambitious brands to transform visions into unforgettable visual identities, high-performance web platforms, and cinematic motion graphics. Rooted in purposeful minimalism and technical precision, our work builds lasting brand value.",
-  contactEmail: "clementtimothy349@gmail.com",
+  contactEmail: "eraviq2@gmail.com",
   phoneNumbers: [
     { number: "+2348088310842", display: "080 8831 0842" },
     { number: "+2349063762123", display: "090 6376 2123" },
@@ -20,8 +20,8 @@ export const studioConfig = {
     },
     {
       name: "Email",
-      url: "mailto:clementtimothy349@gmail.com",
-      handle: "clementtimothy349@gmail.com",
+      url: "mailto:eraviq2@gmail.com",
+      handle: "eraviq@gmail.com",
     },
     {
       name: "Facebook",

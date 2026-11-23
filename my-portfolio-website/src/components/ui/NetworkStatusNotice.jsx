@@ -3,8 +3,16 @@ import { WifiOff } from "lucide-react";
 
 function getNetworkMessage() {
   if (!navigator.onLine) return "No internet connection";
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (connection && (connection.effectiveType === "2g" || connection.effectiveType === "slow-2g" || connection.rtt > 700)) {
+  const connection =
+    navigator.connection ||
+    navigator.mozConnection ||
+    navigator.webkitConnection;
+  if (
+    connection &&
+    (connection.effectiveType === "2g" ||
+      connection.effectiveType === "slow-2g" ||
+      connection.rtt > 700)
+  ) {
     return "Slow connection. Waiting for content…";
   }
   return "";
@@ -21,7 +29,10 @@ export default function NetworkStatusNotice() {
       if (nextMessage) setMessage(nextMessage);
       else hideTimer = window.setTimeout(() => setMessage(""), 450);
     };
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     connection?.addEventListener?.("change", update);
@@ -34,7 +45,12 @@ export default function NetworkStatusNotice() {
   }, []);
 
   return (
-    <div className={`network-status-notice${message ? " is-visible" : ""}`} role="status" aria-live="polite" aria-hidden={!message}>
+    <div
+      className={`network-status-notice${message ? " is-visible" : ""}`}
+      role="status"
+      aria-live="polite"
+      aria-hidden={!message}
+    >
       <WifiOff size={16} aria-hidden="true" />
       <span>{message || "Connection restored"}</span>
     </div>

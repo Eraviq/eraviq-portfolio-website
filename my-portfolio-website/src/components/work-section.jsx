@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Thumbs, Autoplay } from "swiper/modules";
-import { ChevronLeft, ChevronRight, Eye, ArrowUpRight, Sparkles } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
 import "swiper/css";
 import "swiper/css/thumbs";
 
@@ -26,19 +32,37 @@ export function WorkSection({ workRef }) {
 
   useEffect(() => {
     let active = true;
-    const load = () => { if (active) setProjectsLoading(true); return projectService.getProjects().then((items) => { if (active) setProjects(items); }).catch(() => {}).finally(() => { if (active && navigator.onLine) setProjectsLoading(false); }); };
+    const load = () => {
+      if (active) setProjectsLoading(true);
+      return projectService
+        .getProjects()
+        .then((items) => {
+          if (active) setProjects(items);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active && navigator.onLine) setProjectsLoading(false);
+        });
+    };
     load();
     window.addEventListener("online", load);
-    return () => { active = false; window.removeEventListener("online", load); };
+    return () => {
+      active = false;
+      window.removeEventListener("online", load);
+    };
   }, []);
 
   useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(motionPreference.matches);
+    const motionPreference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    const updatePreference = () =>
+      setPrefersReducedMotion(motionPreference.matches);
 
     updatePreference();
     motionPreference.addEventListener("change", updatePreference);
-    return () => motionPreference.removeEventListener("change", updatePreference);
+    return () =>
+      motionPreference.removeEventListener("change", updatePreference);
   }, []);
 
   useEffect(() => {
@@ -52,7 +76,11 @@ export function WorkSection({ workRef }) {
   }, [featuredSwiper, prefersReducedMotion]);
 
   return (
-    <section className="work-section" ref={workRef} aria-label="ERAVIQ Featured Projects">
+    <section
+      className="work-section"
+      ref={workRef}
+      aria-label="ERAVIQ Featured Projects"
+    >
       <div className="work-cont">
         <Reveal animation="animate-slide-up" threshold={0.15}>
           <SectionHeader
@@ -80,59 +108,73 @@ export function WorkSection({ workRef }) {
               onSwiper={setFeaturedSwiper}
               className="work-swiper"
             >
-              {projectsLoading ? <SwiperSlide><div className="w-card"><SkeletonBlock className="skeleton-fill" /><div className="overlay-info"><SkeletonBlock className="skeleton-tag" /><SkeletonBlock className="skeleton-heading skeleton-heading--large" /><SkeletonBlock className="skeleton-line" /></div></div></SwiperSlide> : featuredProjects.map((work, index) => (
-                <SwiperSlide key={work.slug}>
+              {projectsLoading ? (
+                <SwiperSlide>
                   <div className="w-card">
-                    <ProjectCardMedia
-                      key={`${work.coverImage || work.image || ""}:${work.thumbnailImage || ""}:${work.animatedCover === true}`}
-                      mainImage={work.coverImage || work.image}
-                      thumbnailImage={work.thumbnailImage}
-                      animated={work.animatedCover === true}
-                      title={work.title}
-                      priority={index === 0}
-                    />
-
+                    <SkeletonBlock className="skeleton-fill" />
                     <div className="overlay-info">
-                      <div className="w-tags-cont">
-                        <div className="category">
-                          <p>{work.category}</p>
-                        </div>
-                        <div className="tags">
-                          {work.tags.slice(0, 2).map((tag, i) => (
-                            <p key={i}>{tag}</p>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="text-info">
-                        <h2 className="title">{work.title}</h2>
-                        <p className="des">{work.description}</p>
-                      </div>
-
-                      <div className="detail-btn">
-                        <Button
-                          to={`/projects/${work.slug}`}
-                          text="View Case Study"
-                          variant="accent"
-                          size="md"
-                          icon={<Eye size={16} />}
-                        />
-                        <Button
-                          onClick={() =>
-                            sendWhatsAppMessage(
-                              `Hello ERAVIQ! I am interested in a project similar to "${work.title}".`
-                            )
-                          }
-                          text="Inquire Similar"
-                          variant="outline"
-                          size="md"
-                          icon={<Sparkles size={16} />}
-                        />
-                      </div>
+                      <SkeletonBlock className="skeleton-tag" />
+                      <SkeletonBlock className="skeleton-heading skeleton-heading--large" />
+                      <SkeletonBlock className="skeleton-line" />
                     </div>
                   </div>
                 </SwiperSlide>
-              ))}
+              ) : (
+                featuredProjects.map((work, index) => (
+                  <SwiperSlide key={work.slug}>
+                    <div className="w-card">
+                      <ProjectCardMedia
+                        key={`${work.coverImage || work.image || ""}:${work.thumbnailImage || ""}:${work.animatedCover === true}`}
+                        mainImage={work.coverImage || work.image}
+                        thumbnailImage={work.thumbnailImage}
+                        animated={work.animatedCover === true}
+                        title={work.title}
+                        priority={index === 0}
+                      />
+
+                      <div className="overlay-info">
+                        <div className="w-tags-cont">
+                          <div className="category">
+                            <p>{work.category}</p>
+                          </div>
+                          <div className="tags">
+                            {work.tags.slice(0, 2).map((tag, i) => (
+                              <p key={i}>{tag}</p>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="text-info">
+                          <h2 className="title">{work.title}</h2>
+                          <p className="des">{work.description}</p>
+                        </div>
+
+                        <div className="detail-btn">
+                          <Button
+                            to={`/projects/${work.slug}`}
+                            text="View Case Study"
+                            variant="accent"
+                            size="md"
+                            icon={<Eye size={16} />}
+                          />
+                          <Button
+                            onClick={() =>
+                              sendWhatsAppMessage(
+                                `Hello ERAVIQ! I am interested in a project similar to "${work.title}".`,
+                              )
+                            }
+                            text="Inquire Similar"
+                            variant="outline"
+                            size="md"
+                            className="inquire-btn-blink"
+                            icon={<Sparkles size={16} />}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </SwiperSlide>
+                ))
+              )}
             </Swiper>
             <div
               className="work-carousel-controls"
@@ -176,11 +218,21 @@ export function WorkSection({ workRef }) {
             }}
             aria-label="Choose a featured project"
           >
-            {projectsLoading ? Array.from({ length: 4 }, (_, index) => <SwiperSlide key={`loading-thumb-${index}`} className="slide"><SkeletonBlock className="skeleton-fill" /></SwiperSlide>) : featuredProjects.map((w) => (
-              <SwiperSlide key={w.slug} className="slide">
-                <img src={w.coverImage || w.image} alt={w.title} loading="lazy" />
-              </SwiperSlide>
-            ))}
+            {projectsLoading
+              ? Array.from({ length: 4 }, (_, index) => (
+                  <SwiperSlide key={`loading-thumb-${index}`} className="slide">
+                    <SkeletonBlock className="skeleton-fill" />
+                  </SwiperSlide>
+                ))
+              : featuredProjects.map((w) => (
+                  <SwiperSlide key={w.slug} className="slide">
+                    <img
+                      src={w.coverImage || w.image}
+                      alt={w.title}
+                      loading="lazy"
+                    />
+                  </SwiperSlide>
+                ))}
           </Swiper>
         </Reveal>
 
@@ -192,16 +244,24 @@ export function WorkSection({ workRef }) {
                 More <span>Creative Excellence</span>
               </h3>
               <p>
-                Spanning packaging, motion graphics, automotive commercial video editing, and
-                interactive applications.
+                Spanning packaging, motion graphics, automotive commercial video
+                editing, and interactive applications.
               </p>
             </div>
           </Reveal>
 
           <div className="gallery-grid-preview">
-            {projectsLoading ? Array.from({ length: 3 }, (_, index) => <ProjectCardSkeleton key={index} />) : additionalProjects.map((proj) => (
-              <ProjectCard key={proj.slug} project={proj} allowAnimatedCover />
-            ))}
+            {projectsLoading
+              ? Array.from({ length: 3 }, (_, index) => (
+                  <ProjectCardSkeleton key={index} />
+                ))
+              : additionalProjects.map((proj) => (
+                  <ProjectCard
+                    key={proj.slug}
+                    project={proj}
+                    allowAnimatedCover
+                  />
+                ))}
           </div>
         </div>
 

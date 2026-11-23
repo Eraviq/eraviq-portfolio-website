@@ -17,7 +17,25 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     let active = true;
-    const load = () => { if (active) setLoading(true); return projectService.getProjects().then((items) => { if (active) { setProjects(items); setLoadError(""); } }).catch(() => { if (active && navigator.onLine) setLoadError("Projects are temporarily unavailable."); }).finally(() => { if (active && navigator.onLine) setLoading(false); }); };
+    const load = () => {
+      if (active) setLoading(true);
+
+      return projectService
+        .getProjects()
+        .then((items) => {
+          if (!active) return;
+          setProjects(items);
+          setLoadError("");
+        })
+        .catch(() => {
+          if (active && navigator.onLine) {
+            setLoadError("Projects are temporarily unavailable.");
+          }
+        })
+        .finally(() => {
+          if (active && navigator.onLine) setLoading(false);
+        });
+    };
     load();
     window.addEventListener("online", load);
     return () => { active = false; window.removeEventListener("online", load); };
