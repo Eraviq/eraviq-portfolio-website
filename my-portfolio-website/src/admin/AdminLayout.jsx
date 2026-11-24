@@ -19,6 +19,9 @@ function AdminBrand({ className, onClick }) {
   );
 }
 
+// Keep in sync with the `@media (max-width: 650px)` drawer rules in admin.css.
+const MOBILE_QUERY = "(max-width: 650px)";
+
 export default function AdminLayout() {
   const { logout, user } = useAdminAuth();
   const navigate = useNavigate();
@@ -40,7 +43,7 @@ export default function AdminLayout() {
   };
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 650px)");
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
     const updateViewport = () => {
       setIsMobileViewport(mediaQuery.matches);
       if (!mediaQuery.matches) setMobileMenuOpen(false);
@@ -105,9 +108,9 @@ export default function AdminLayout() {
           ref={menuToggleRef}
           className="admin-mobile-toggle"
           type="button"
-          aria-label="Toggle admin menu"
+          aria-label="Admin menu"
           aria-expanded={mobileMenuOpen}
-          aria-controls="admin-navigation"
+          aria-controls="admin-sidebar"
           onClick={() => setMobileMenuOpen((open) => !open)}
         >
           <Menu size={20} aria-hidden="true" />
@@ -123,10 +126,14 @@ export default function AdminLayout() {
       />
 
       <aside
+        id="admin-sidebar"
         ref={sidebarRef}
         className="admin-sidebar"
         data-menu-open={mobileMenuOpen}
-        aria-hidden={isMobileViewport && !mobileMenuOpen}
+        aria-label="Admin menu"
+        role={isMobileViewport ? "dialog" : undefined}
+        aria-modal={isMobileViewport && mobileMenuOpen ? true : undefined}
+        aria-hidden={isMobileViewport && !mobileMenuOpen ? true : undefined}
         inert={isMobileViewport && !mobileMenuOpen}
       >
         <div className="admin-sidebar-header">
