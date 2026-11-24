@@ -1036,6 +1036,48 @@
   background: #20222b;
   color: var(--text-main);
 }
+.admin-modal-backdrop:has(.admin-action-confirmation) {
+  background: rgba(3, 5, 10, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1200;
+}
+.admin-confirm-dialog.admin-action-confirmation {
+  width: min(460px, 100%);
+  padding: clamp(24px, 5vw, 34px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(25, 28, 38, 0.98), rgba(13, 15, 22, 0.99));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.025);
+  animation: admin-confirm-enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.admin-confirm-dialog.admin-action-confirmation h2 {
+  margin: 0 0 10px;
+  font: 600 clamp(1.25rem, 4vw, 1.55rem) / 1.2 var(--font-heading);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.admin-confirm-dialog.admin-action-confirmation p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+.admin-confirm-dialog.admin-action-confirmation > div {
+  gap: 10px;
+  margin-top: 26px;
+}
+.admin-confirm-dialog.admin-action-confirmation button {
+  min-height: 42px;
+}
+@keyframes admin-confirm-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-confirm-dialog.admin-action-confirmation {
+    animation: none;
+  }
+}
 .admin-password-toggle {
   color: var(--text-muted);
 }

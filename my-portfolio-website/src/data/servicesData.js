@@ -9,8 +9,8 @@ export const services = [
     description:
       "We build complete corporate and product identity ecosystems that differentiate your brand in crowded markets and resonate deeply with your audience.",
     deliverables: [
-      "Bespoke Primary & Secondary Logo Suites",
-      "Comprehensive Brand Style Guide & Rules",
+      "Primary & Secondary Logo Suites",
+      "Comprehensive Brand Style Guide",
       "Typography Hierarchy & Color Science",
       "Stationery, Business Cards & Print Assets",
       "Digital Brand Guidelines & Asset Packs",

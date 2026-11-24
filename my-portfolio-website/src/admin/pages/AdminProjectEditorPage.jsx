@@ -7,6 +7,7 @@ import { useAdminAuth } from "../hooks/useAdminAuth";
 import { readPath, writePath } from "../utils/objectPath";
 import ProjectMediaManager, { ProjectExistingMedia } from "../components/ProjectMediaManager";
 import ProjectVideoReferences from "../components/ProjectVideoReferences";
+import AdminConfirmDialog from "../components/AdminConfirmDialog";
 import { AdminProjectEditorSkeleton } from "../../components/ui/Skeletons";
 import "../styles/admin.css";
 
@@ -72,6 +73,7 @@ export default function AdminProjectEditorPage() {
   const [project, setProject] = useState(emptyProject);
   const [loading, setLoading] = useState(Boolean(projectId));
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const categoryConfig = PROJECT_FORM_CONFIG[project.category] || PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]];
@@ -214,12 +216,15 @@ export default function AdminProjectEditorPage() {
   };
 
   const remove = async () => {
+    setDeleting(true);
     try {
       await projectService.deleteProject(projectId);
       navigate("/admin", { replace: true });
     } catch (deleteError) {
       setError(deleteError.message || "Could not delete project.");
       setConfirmDelete(false);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -269,7 +274,7 @@ export default function AdminProjectEditorPage() {
           <button className="admin-primary" disabled={saving}><Save size={16} />{saving ? "Saving…" : "Save project"}</button>
         </div>
       </form>
-      {confirmDelete && <div className="admin-modal-backdrop" role="presentation"><section className="admin-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"><h2 id="delete-title">Delete this project?</h2><p>The Firestore record will be removed. Uploaded Cloudinary files must be deleted separately in Cloudinary.</p><div><button className="admin-secondary" type="button" onClick={() => setConfirmDelete(false)}>Cancel</button><button className="admin-danger" type="button" onClick={remove}>Delete project</button></div></section></div>}
+      {confirmDelete && <AdminConfirmDialog title={`Delete “${project.title || "this project"}”?`} description="This permanently removes the project record from the portfolio. Uploaded Cloudinary files must be deleted separately in Cloudinary." confirmLabel="Delete project" busy={deleting} onCancel={() => setConfirmDelete(false)} onConfirm={remove} />}
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { projectService } from "../../services/api";
+import AdminConfirmDialog from "./AdminConfirmDialog";
 
 const createVideoReferenceId = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -12,6 +13,7 @@ export default function ProjectVideoReferences({ media, projectId, onChange }) {
   }, [media]);
   const [removing, setRemoving] = useState({});
   const [error, setError] = useState("");
+  const [pendingRemoval, setPendingRemoval] = useState(null);
   const references = Array.isArray(media.videoReferences) ? media.videoReferences : [];
 
   const updateReferences = (nextReferences) => {
@@ -67,11 +69,22 @@ export default function ProjectVideoReferences({ media, projectId, onChange }) {
               <label>Short description<input type="text" maxLength={180} value={reference.description || ""} placeholder="Reference used during the creative process." onChange={(event) => updateReference(index, { description: event.target.value })} /></label>
               <label className="admin-video-reference-poster">Poster image URL <span>(optional)</span><input type="url" value={reference.thumbnail || ""} placeholder="https://…" onChange={(event) => updateReference(index, { thumbnail: event.target.value })} /></label>
             </div>
-            <button className="admin-danger" type="button" disabled={removing[key]} onClick={() => removeReference(reference, index)}>{removing[key] ? "Removing…" : "Remove"}</button>
+            <button className="admin-danger" type="button" disabled={removing[key]} onClick={() => setPendingRemoval({ reference, index, key })}>{removing[key] ? "Removing…" : "Remove"}</button>
           </article>;
         })}
       </div>}
       {error && <p className="admin-error" role="alert">{error}</p>}
+      {pendingRemoval && <AdminConfirmDialog
+        title={`Delete “${pendingRemoval.reference.title || "this video reference"}”?`}
+        description="This video reference will be removed from the project and its saved record."
+        confirmLabel="Delete video"
+        busy={Boolean(removing[pendingRemoval.key])}
+        onCancel={() => setPendingRemoval(null)}
+        onConfirm={async () => {
+          await removeReference(pendingRemoval.reference, pendingRemoval.index);
+          setPendingRemoval(null);
+        }}
+      />}
     </section>
   );
 }
