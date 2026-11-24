@@ -205,11 +205,13 @@
 
 .hero-main-title {
   font-size: clamp(2rem, 5vw, 3.8rem);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 600;
   color: var(--text-main);
-  line-height: 1.12;
+  line-height: 1.06;
   margin: 0 0 16px 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
 .hero-description {
@@ -430,7 +432,7 @@
 
 .hero-main-title {
   font-size: clamp(2.4rem, 4.1vw, 3.8rem);
-  line-height: 1.08;
+  line-height: 1.06;
   animation: hero-title-reveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 

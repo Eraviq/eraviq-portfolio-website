@@ -110,6 +110,10 @@
 }
 
 .bespoke-cta-box h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
   font-size: clamp(1.8rem, 3.5vw, 2.6rem);
 }
 
