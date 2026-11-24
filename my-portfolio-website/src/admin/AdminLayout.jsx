@@ -4,6 +4,7 @@ import { LogOut, Menu, Plus, FolderKanban, X } from "lucide-react";
 import { useAdminAuth } from "./hooks/useAdminAuth";
 import "./styles/admin.css";
 import NetworkStatusNotice from "../components/ui/NetworkStatusNotice";
+import AdminBrandLogo from "./components/AdminBrandLogo";
 
 function AdminBrand({ className, onClick }) {
   return (
@@ -13,7 +14,7 @@ function AdminBrand({ className, onClick }) {
       aria-label="ERAVIQ Admin dashboard"
       onClick={onClick}
     >
-      <img className="admin-logo" src="/logo.png" alt="ERAVIQ" />
+      <AdminBrandLogo />
       <span>ADMIN CONSOLE</span>
     </NavLink>
   );

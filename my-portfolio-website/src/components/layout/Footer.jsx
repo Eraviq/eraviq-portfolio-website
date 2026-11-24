@@ -1,5 +1,11 @@
 import { Link } from "react-router-dom";
-import { ArrowUp, Mail, Phone, MessageSquare, ArrowUpRight } from "lucide-react";
+import {
+  ArrowUp,
+  Mail,
+  Phone,
+  MessageSquare,
+  ArrowUpRight,
+} from "lucide-react";
 import logoImg from "../../assets/images/Logo.png";
 import { studioConfig } from "../../data/studioData";
 import { services } from "../../data/servicesData";
@@ -19,7 +25,8 @@ export default function Footer() {
             <span className="cta-badge">LET'S COLLABORATE</span>
             <h2 className="cta-headline">Have an ambitious vision in mind?</h2>
             <p className="cta-sub">
-              Let's build an iconic identity, bespoke platform, or cinematic motion piece.
+              Let's build an iconic identity, bespoke platform, or cinematic
+              motion piece.
             </p>
           </div>
           <div className="cta-btn-group">
@@ -49,8 +56,8 @@ export default function Footer() {
             {/* <span className="footer-brand-name">ERAVIQ</span> */}
           </Link>
           <p className="footer-bio">
-            Independent creative studio specializing in Brand Identity, Graphic Design,
-            Web Development, Video Editing, and Motion Graphics.
+            Independent creative studio specializing in Brand Identity, Graphic
+            Design, Web Development, Video Editing, and Motion Graphics.
           </p>
           <div className="footer-founder-tag">
             <span className="director-name">{studioConfig.founder}</span>
@@ -91,7 +98,10 @@ export default function Footer() {
           <h4 className="footer-heading">Direct Inquiry</h4>
           <ul className="footer-contact-list">
             <li>
-              <a href={`mailto:${studioConfig.contactEmail}`} className="footer-contact-item">
+              <a
+                href={`mailto:${studioConfig.contactEmail}`}
+                className="footer-contact-item"
+              >
                 <Mail size={16} className="contact-icon" />
                 <span>{studioConfig.contactEmail}</span>
               </a>
@@ -112,10 +122,11 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="footer-container bottom-flex">
           <p className="copyright-text">
-            &copy; {new Date().getFullYear()} {studioConfig.fullName}. All rights reserved.
+            &copy; {new Date().getFullYear()} {studioConfig.fullName}. All
+            rights reserved.
           </p>
           <p className="credit-text">
-            Crafted with precision by <span>{studioConfig.founder}</span>
+            Designed & developed by <span>{studioConfig.founder}</span>
           </p>
           <button
             onClick={scrollToTop}

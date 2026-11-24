@@ -36,6 +36,6 @@ export const testimonials = [
 export const studioMetrics = [
   { metric: "50+", label: "Completed Projects", prefix: "", suffix: "+" },
   { metric: "98%", label: "Client Satisfaction", prefix: "", suffix: "%" },
-  { metric: "5+", label: "Years Experience", prefix: "", suffix: "+" },
+  { metric: "3+", label: "Years Experience", prefix: "", suffix: "+" },
   { metric: "24h", label: "Average Response Time", prefix: "", suffix: "" },
 ];
