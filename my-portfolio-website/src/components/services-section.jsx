@@ -1,13 +1,128 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Reveal } from "../hooks/reveal";
 import SectionHeader from "./ui/SectionHeader";
-import ServiceCard from "./ui/ServiceCard";
+import ServiceStoryCard, { STORY_CARD_RESET } from "./ui/ServiceStoryCard";
 import ContactForm from "./ui/ContactForm";
 import { services } from "../data/servicesData";
 import "./service-section.css";
 
+/** Scroll distance (in viewport heights) spent on each card. */
+const SCROLL_VH_PER_CARD = 0.8;
+
+const pad = (n) => String(n).padStart(2, "0");
+
 export function ServicesSection({ serviceRef, showForm = true }) {
+  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const barRef = useRef(null);
+  const countRef = useRef(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const bar = barRef.current;
+    const count = countRef.current;
+    if (!section || !stage || !bar || !count) return undefined;
+
+    const slides = gsap.utils.toArray(".service-story-slide", stage);
+    const last = slides.length - 1;
+    if (last < 1) return undefined;
+
+    const media = gsap.matchMedia();
+
+    // With reduced motion the section stays a plain, readable grid of cards.
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      section.classList.add("is-story");
+
+      // Motion tuning lives in CSS (--story-*), next to the breakpoints.
+      const token = (name) =>
+        parseFloat(getComputedStyle(section).getPropertyValue(name)) || 0;
+
+      // dir = +1 → lower-right (entry), -1 → lower-left (exit)
+      const offstage = (dir, scaleToken) => ({
+        xPercent: () => dir * token("--story-shift"),
+        yPercent: () => token("--story-rise"),
+        rotation: () => dir * token("--story-tilt"),
+        scale: () => token(scaleToken),
+        autoAlpha: 0,
+      });
+      const centre = { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, autoAlpha: 1 };
+
+      gsap.set(slides, offstage(1, "--story-scale-in"));
+      gsap.set(slides[0], centre);
+
+      let active = 0;
+      const timeline = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: stage,
+          start: () => `top top+=${token("--story-safe-top")}`,
+          end: () => `+=${last * window.innerHeight * SCROLL_VH_PER_CARD}`,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          scrub: 0.6,
+          snap: {
+            snapTo: 1 / last,
+            duration: { min: 0.2, max: 0.6 },
+            delay: 0.1,
+            ease: "power2.inOut",
+          },
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            gsap.set(bar, { scaleX: self.progress });
+            const index = Math.round(self.progress * last);
+            if (index === active) return;
+            slides[active]
+              .querySelector(".story-card")
+              ?.dispatchEvent(new CustomEvent(STORY_CARD_RESET));
+            active = index;
+            count.textContent = `${pad(index + 1)} / ${pad(slides.length)}`;
+          },
+        },
+      });
+
+      slides.forEach((slide, index) => {
+        if (index > 0) {
+          timeline.fromTo(
+            slide,
+            offstage(1, "--story-scale-in"),
+            { ...centre, duration: 1, ease: "power2.out", immediateRender: false },
+            index - 1,
+          );
+        }
+        if (index < last) {
+          timeline.to(
+            slide,
+            { ...offstage(-1, "--story-scale-out"), duration: 1, ease: "power2.in" },
+            index,
+          );
+        }
+      });
+
+      return () => {
+        section.classList.remove("is-story");
+        gsap.set(bar, { scaleX: 0 });
+        gsap.set(slides, { clearProps: "all" });
+      };
+    });
+
+    return () => media.revert();
+  }, []);
+
   return (
-    <section className="service-section" ref={serviceRef} aria-label="ERAVIQ Studio Services">
+    <section
+      className="service-section"
+      ref={(node) => {
+        sectionRef.current = node;
+        if (serviceRef) serviceRef.current = node;
+      }}
+      aria-label="ERAVIQ Studio Services"
+    >
       <div className="service-container">
         <Reveal animation="animate-slide-up" threshold={0.15}>
           <SectionHeader
@@ -19,21 +134,23 @@ export function ServicesSection({ serviceRef, showForm = true }) {
           />
         </Reveal>
 
-        {/* 5 Core Services Grid */}
-        <div className="section-grid">
-          {services.map((service, i) => (
-            <Reveal
-              animation="animate-scale-in"
-              threshold={0.08}
-              delay={`${i * 0.08}s`}
-              key={service.id}
-            >
-              <ServiceCard service={service} />
-            </Reveal>
+        <div className="service-story-stage" ref={stageRef}>
+          {services.map((service) => (
+            <div className="service-story-slide" key={service.id}>
+              <ServiceStoryCard service={service} />
+            </div>
           ))}
+
+          <div className="service-story-hud" aria-hidden="true">
+            <span className="service-story-count" ref={countRef}>
+              {`01 / ${pad(services.length)}`}
+            </span>
+            <div className="service-story-progress">
+              <span ref={barRef} />
+            </div>
+          </div>
         </div>
 
-        {/* Reusable Project Inquiry Form (No Duplicate Logic) */}
         {showForm && (
           <Reveal animation="animate-fade-in" threshold={0.07}>
             <div className="service-form-wrapper">
