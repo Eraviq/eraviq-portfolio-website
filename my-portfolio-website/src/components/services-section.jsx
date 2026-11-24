@@ -50,7 +50,13 @@ export function ServicesSection({ serviceRef, showForm = true }) {
         scale: () => token(scaleToken),
         autoAlpha: 0,
       });
-      const centre = { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, autoAlpha: 1 };
+      const centre = {
+        xPercent: 0,
+        yPercent: 0,
+        rotation: 0,
+        scale: 1,
+        autoAlpha: 1,
+      };
 
       gsap.set(slides, offstage(1, "--story-scale-in"));
       gsap.set(slides[0], centre);
@@ -91,23 +97,92 @@ export function ServicesSection({ serviceRef, showForm = true }) {
           timeline.fromTo(
             slide,
             offstage(1, "--story-scale-in"),
-            { ...centre, duration: 1, ease: "power2.out", immediateRender: false },
+            {
+              ...centre,
+              duration: 1,
+              ease: "power2.out",
+              immediateRender: false,
+            },
             index - 1,
           );
         }
         if (index < last) {
           timeline.to(
             slide,
-            { ...offstage(-1, "--story-scale-out"), duration: 1, ease: "power2.in" },
+            {
+              ...offstage(-1, "--story-scale-out"),
+              duration: 1,
+              ease: "power2.in",
+            },
             index,
           );
         }
       });
 
+      /* Atmosphere: transforms and opacity only (compositor-friendly).
+         Each card change = one 1-unit timeline segment, so the light leans
+         toward the incoming card mid-transition and settles behind the new
+         active card; the wide drift light travels across the whole story. */
+      const drift = stage.querySelector(".atmo-drift");
+      const glow = stage.querySelector(".atmo-glow");
+      const floor = stage.querySelector(".atmo-floor");
+      const atmosphere = [drift, glow, floor].filter(Boolean);
+
+      if (atmosphere.length === 3) {
+        timeline.fromTo(
+          drift,
+          { xPercent: -22, yPercent: -8 },
+          { xPercent: 22, yPercent: 8, duration: last, ease: "none" },
+          0,
+        );
+        for (let i = 0; i < last; i += 1) {
+          timeline
+            .to(
+              glow,
+              {
+                xPercent: 10,
+                yPercent: 7,
+                scale: 0.9,
+                opacity: 0.65,
+                duration: 0.5,
+                ease: "sine.inOut",
+              },
+              i,
+            )
+            .to(
+              glow,
+              {
+                xPercent: 0,
+                yPercent: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.5,
+                ease: "sine.inOut",
+              },
+              i + 0.5,
+            )
+            .to(
+              floor,
+              {
+                opacity: 0.35,
+                scaleX: 0.85,
+                duration: 0.5,
+                ease: "sine.inOut",
+              },
+              i,
+            )
+            .to(
+              floor,
+              { opacity: 1, scaleX: 1, duration: 0.5, ease: "sine.inOut" },
+              i + 0.5,
+            );
+        }
+      }
+
       return () => {
         section.classList.remove("is-story");
         gsap.set(bar, { scaleX: 0 });
-        gsap.set(slides, { clearProps: "all" });
+        gsap.set([...slides, ...atmosphere], { clearProps: "all" });
       };
     });
 
@@ -135,6 +210,13 @@ export function ServicesSection({ serviceRef, showForm = true }) {
         </Reveal>
 
         <div className="service-story-stage" ref={stageRef}>
+          {/* Ambient lighting: driven by the same scrubbed timeline as the cards */}
+          <div className="service-atmosphere" aria-hidden="true">
+            <span className="atmo-drift" />
+            <span className="atmo-glow" />
+            <span className="atmo-floor" />
+          </div>
+
           {services.map((service) => (
             <div className="service-story-slide" key={service.id}>
               <ServiceStoryCard service={service} />

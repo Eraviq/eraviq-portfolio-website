@@ -109,6 +109,91 @@
   overflow: hidden; /* clips cards while they travel in and out */
 }
 
+/* Let the ambient light bleed past the stage; the section clips sideways instead */
+@supports (overflow: clip) {
+  .service-section.is-story {
+    overflow-x: clip;
+  }
+
+  .is-story .service-story-stage {
+    overflow: visible;
+  }
+}
+
+/* ——— Atmosphere ——— */
+.service-atmosphere {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.is-story .service-atmosphere {
+  display: block;
+}
+
+.service-atmosphere span {
+  position: absolute;
+  inset: 0;
+  margin: auto; /* centres each light without using transforms (GSAP owns those) */
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+/* Wide, faint light that drifts across the whole story */
+.atmo-drift {
+  width: calc(var(--card-w) * 3.2);
+  height: calc(var(--card-h) * 2.2);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.03),
+    transparent
+  );
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent, #f59e0b) 8%, transparent),
+    transparent
+  );
+}
+
+/* Halo behind the active card */
+.atmo-glow {
+  width: calc(var(--card-w) * 2.4);
+  height: calc(var(--card-h) * 1.9);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.06),
+    transparent
+  );
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent, #f59e0b) 17%, transparent) 0%,
+    color-mix(in srgb, var(--accent, #f59e0b) 7%, transparent) 42%,
+    transparent 100%
+  );
+}
+
+/* Pool of light just under the card */
+.atmo-floor {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--card-w) * 1.5);
+  height: calc(var(--card-h) * 0.32);
+  margin-left: calc(var(--card-w) * -0.75);
+  margin-top: calc(var(--card-h) * 0.5 - 28px);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.07),
+    transparent
+  );
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent, #f59e0b) 22%, transparent),
+    transparent
+  );
+}
+
 .is-story .service-story-slide {
   grid-area: 1 / 1;
   will-change: transform, opacity;
