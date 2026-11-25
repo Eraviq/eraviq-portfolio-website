@@ -56,7 +56,7 @@ export const services = [
     deliverables: [
       "Modern Business Websites",
       "Smooth Animations & Micro-interactions",
-      "Responsive Desktop, Tablet & Mobile Experiences",
+      "Responsiveness Across Devices",
       "SEO-Friendly Development",
       "Clean & Scalable Component Architecture",
     ],
