@@ -57,7 +57,7 @@ export const services = [
       "Modern Business Websites",
       "Smooth Animations & Micro-interactions",
       "Responsive Desktop, Tablet & Mobile Experiences",
-      "SEO-Friendly Development & Accessibility Best Practices",
+      "SEO-Friendly Development",
       "Clean & Scalable Component Architecture",
     ],
     popular: false,
