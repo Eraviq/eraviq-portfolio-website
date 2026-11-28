@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, FolderOpen, Sparkles } from "lucide-react";
 import SectionHeader from "../components/ui/SectionHeader";
 import ProjectCard from "../components/ui/ProjectCard";
 import Button from "../components/ui/button";
@@ -71,11 +71,11 @@ export default function ProjectsPage() {
                 <button
                   key={cat}
                   className={`filter-pill ${selectedCategory === cat ? "active" : ""}`}
+                  data-project-count={count}
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={selectedCategory === cat}
                 >
                   <span>{cat}</span>
-                  <span className="count-badge">{count}</span>
                 </button>
               );
             })}
@@ -86,20 +86,31 @@ export default function ProjectsPage() {
       {/* Projects Grid */}
       <section className="projects-grid-section">
         <div className="page-container">
-          <div className="projects-results-count">
-            {loadError && <span role="alert">{loadError} </span>}
-            Showing <strong>{filteredProjects.length}</strong> {filteredProjects.length === 1 ? "project" : "projects"} in <span>{selectedCategory}</span>
-          </div>
+          {loadError && <p className="projects-load-error" role="alert">{loadError}</p>}
 
           <div className="projects-main-grid">
-            {loading ? Array.from({ length: 6 }, (_, index) => <ProjectCardSkeleton key={index} />) : filteredProjects.map((project, idx) => (
-              <ProjectCard
-                key={project.slug}
-                project={project}
-                priority={idx < 4}
-                allowAnimatedCover
-              />
-            ))}
+            {loading ? Array.from({ length: 6 }, (_, index) => <ProjectCardSkeleton key={index} />) : filteredProjects.length > 0 ? filteredProjects.map((project, idx) => (
+                <ProjectCard
+                  key={project.slug}
+                  project={project}
+                  priority={idx < 4}
+                  allowAnimatedCover
+                />
+              )) : (
+                <div className="portfolio-empty-state" role="status">
+                  <div className="portfolio-empty-icon" aria-hidden="true"><FolderOpen size={25} /></div>
+                  <h2>Projects Coming Soon</h2>
+                  <p>We’re currently updating this category with our latest work. Check back soon, or contact us to discuss your project.</p>
+                  <Button
+                    to="/contact"
+                    text="Start a Project"
+                    variant="accent"
+                    size="md"
+                    icon={<ArrowUpRight size={18} />}
+                    iconPosition="right"
+                  />
+                </div>
+              )}
           </div>
         </div>
       </section>

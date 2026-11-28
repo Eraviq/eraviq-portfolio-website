@@ -24,6 +24,7 @@ import "./work-section.css";
 export function WorkSection({ workRef }) {
   const [projects, setProjects] = useState([]);
   const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState(false);
   const [thumb, setThumb] = useState(null);
   const [featuredSwiper, setFeaturedSwiper] = useState(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -37,11 +38,16 @@ export function WorkSection({ workRef }) {
       return projectService
         .getProjects()
         .then((items) => {
-          if (active) setProjects(items);
+          if (active) {
+            setProjects(items);
+            setProjectsError(false);
+          }
         })
-        .catch(() => {})
+        .catch(() => {
+          if (active) setProjectsError(true);
+        })
         .finally(() => {
-          if (active && navigator.onLine) setProjectsLoading(false);
+          if (active) setProjectsLoading(false);
         });
     };
     load();
@@ -119,7 +125,7 @@ export function WorkSection({ workRef }) {
                     </div>
                   </div>
                 </SwiperSlide>
-              ) : (
+              ) : featuredProjects.length > 0 ? (
                 featuredProjects.map((work, index) => (
                   <SwiperSlide key={work.slug}>
                     <div className="w-card">
@@ -174,9 +180,15 @@ export function WorkSection({ workRef }) {
                     </div>
                   </SwiperSlide>
                 ))
+              ) : (
+                <SwiperSlide>
+                  <div className="w-card work-empty-state" role={projectsError ? "alert" : "status"}>
+                    <p>{projectsError ? "Projects are temporarily unavailable." : "Featured projects are being curated. Explore published work below."}</p>
+                  </div>
+                </SwiperSlide>
               )}
             </Swiper>
-            <div
+            {featuredProjects.length > 0 && !projectsError && <div
               className="work-carousel-controls"
               role="group"
               aria-label="Featured project navigation"
@@ -201,12 +213,12 @@ export function WorkSection({ workRef }) {
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
               </div>
-            </div>
+            </div>}
           </div>
         </Reveal>
 
         {/* Thumbs slider */}
-        <Reveal animation="animate-scale-in" threshold={0.07}>
+        {(projectsLoading || featuredProjects.length > 0) && <Reveal animation="animate-scale-in" threshold={0.07}>
           <Swiper
             slidesPerView="auto"
             spaceBetween={6}
@@ -232,9 +244,9 @@ export function WorkSection({ workRef }) {
                       loading="lazy"
                     />
                   </SwiperSlide>
-                ))}
+              ))}
           </Swiper>
-        </Reveal>
+        </Reveal>}
 
         {/* Additional Works Grid */}
         <div className="discovery">
@@ -255,13 +267,17 @@ export function WorkSection({ workRef }) {
               ? Array.from({ length: 3 }, (_, index) => (
                   <ProjectCardSkeleton key={index} />
                 ))
-              : additionalProjects.map((proj) => (
+              : additionalProjects.length > 0 ? additionalProjects.map((proj) => (
                   <ProjectCard
                     key={proj.slug}
                     project={proj}
                     allowAnimatedCover
                   />
-                ))}
+                )) : (
+                  <p className="gallery-empty-state" role={projectsError ? "alert" : "status"}>
+                    {projectsError ? "Projects are temporarily unavailable." : "No additional projects to show yet. Check back soon or view the full portfolio."}
+                  </p>
+                )}
           </div>
         </div>
 

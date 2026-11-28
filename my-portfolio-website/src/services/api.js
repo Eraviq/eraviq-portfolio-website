@@ -64,6 +64,7 @@ const fromFirestore = (snapshot) => {
   return {
     ...data,
     id: snapshot.id,
+    featured: data.featured === true || data.featured === "true" || data.featured === 1,
     service: category,
     category,
     subcategory: data.subcategory || "",
@@ -86,6 +87,7 @@ const fromFirestore = (snapshot) => {
     })),
     gallery: gallery.map((asset) => asset.url),
     timeline: data.caseStudy?.timeline || "",
+    tags: normalizeList(data.tags),
     challenge: data.caseStudy?.challenge || "",
     solution: data.caseStudy?.solution || "",
     deliverables: data.caseStudy?.deliverables || [],
