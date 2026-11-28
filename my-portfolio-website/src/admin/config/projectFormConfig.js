@@ -1,4 +1,4 @@
-const projectDetails = ["title", "slug", "category", "subcategory", "client", "completionDate", "description"];
+const projectDetails = ["title", "slug", "client", "year", "timeline", "category", "subcategory", "completionDate", "description"];
 const caseStudyFields = ["challenge", "solution", "deliverables"];
 const designServices = ["services", "tags", "tools"];
 const imageSection = (key, title, role = title, options = {}) => ({ key, title, role, multiple: true, allowVideo: false, ...options });

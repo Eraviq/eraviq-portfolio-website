@@ -44,7 +44,9 @@ const FIELD_DEFINITIONS = {
   category: { label: "Service", path: "category", type: "category", required: true },
   subcategory: { label: "Subcategory", path: "subcategory", type: "subcategory", required: true },
   client: { label: "Client", path: "client", type: "text", maxLength: 100 },
+  year: { label: "Year", path: "year", type: "number" },
   completionDate: { label: "Completion date", path: "completionDate", type: "date" },
+  timeline: { label: "Timeline", path: "caseStudy.timeline", type: "text", placeholder: "e.g. 4 Weeks" },
   description: { label: "Description", path: "description", type: "textarea", required: true, maxLength: 1000, wide: true },
   services: { label: "Services", path: "services", type: "list", hint: "Separate values with commas" },
   tags: { label: "Tags", path: "tags", type: "list", hint: "Separate values with commas" },
@@ -65,6 +67,8 @@ const listValue = (value) => Array.isArray(value) ? value.join(", ") : typeof va
 const parseList = (value) => [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))];
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const isImageAsset = (asset) => Boolean(asset?.url && (!asset.mediaType || asset.mediaType === "image"));
+const CUSTOM_SUBCATEGORY = "__custom_subcategory__";
+const CREATIVE_FIELDS = new Set(["services", "tags", "tools", "brandColors", "typography", "deliverables"]);
 
 export default function AdminProjectEditorPage() {
   const { projectId } = useParams();
@@ -76,6 +80,8 @@ export default function AdminProjectEditorPage() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [customSubcategoryMode, setCustomSubcategoryMode] = useState(false);
+  const [listDrafts, setListDrafts] = useState({});
   const categoryConfig = PROJECT_FORM_CONFIG[project.category] || PROJECT_FORM_CONFIG[PROJECT_CATEGORIES[0]];
   const formConfig = categoryConfig.subcategories.find((item) => item.value === project.subcategory) || categoryConfig.subcategories[0];
   const primaryMedia = readPath(project.media, formConfig.media.primaryKey) || project.media.main || project.media.cover;
@@ -106,6 +112,7 @@ export default function AdminProjectEditorPage() {
           caseStudy: { ...defaults.caseStudy, ...data.caseStudy },
           media: { ...defaults.media, ...data.media },
         });
+        setCustomSubcategoryMode(!serviceConfig.subcategories.some((item) => item.value === (data.subcategory || serviceConfig.subcategories[0].value)));
       })
       .catch(() => { if (active && navigator.onLine) setError("Project could not be loaded."); })
       .finally(() => { if (active && navigator.onLine) setLoading(false); });
@@ -120,7 +127,16 @@ export default function AdminProjectEditorPage() {
     setProject((current) => {
       if (field === "category") {
         const firstSubcategory = PROJECT_FORM_CONFIG[value]?.subcategories[0]?.value || "";
+        setCustomSubcategoryMode(false);
         return { ...current, category: value, service: value, subcategory: firstSubcategory };
+      }
+      if (field === "subcategory") {
+        if (value === CUSTOM_SUBCATEGORY) {
+          setCustomSubcategoryMode(true);
+          return { ...current, subcategory: "" };
+        }
+        setCustomSubcategoryMode(false);
+        return { ...current, subcategory: value };
       }
       if (field === "title") {
         return { ...current, title: value, slug: projectId ? current.slug : slugify(value) };
@@ -128,21 +144,33 @@ export default function AdminProjectEditorPage() {
       if (field === "completionDate") {
         return { ...current, completionDate: value, year: value ? Number(value.slice(0, 4)) : current.year };
       }
+      if (field === "year") return writePath(current, definition.path, value === "" ? "" : Number(value));
       return writePath(current, definition.path, value);
     });
   };
 
   const renderField = (field) => {
     const definition = FIELD_DEFINITIONS[field];
-    const label = field === "tools" ? formConfig.toolsLabel : definition.label;
+    const label = field === "tools"
+      ? "Tools & Technologies"
+      : field === "subcategory" && customSubcategoryMode
+        ? "Subcategory (Custom)"
+        : definition.label;
     const value = readPath(project, definition.path);
     const className = `${definition.wide ? "span-2 admin-field-full-row" : ""} admin-field-${field}`.trim();
     const commonProps = {
       required: Boolean(definition.required),
       maxLength: definition.maxLength,
       placeholder: definition.placeholder,
-      value: definition.type === "list" ? listValue(value) : value ?? "",
-      onChange: (event) => setField(field, definition.type === "list" ? parseList(event.target.value) : event.target.value),
+      value: definition.type === "list" ? (listDrafts[field] ?? listValue(value)) : value ?? "",
+      onChange: (event) => definition.type === "list"
+        ? setListDrafts((current) => ({ ...current, [field]: event.target.value }))
+        : setField(field, event.target.value),
+      onBlur: definition.type === "list" ? () => {
+        const parsed = parseList(listDrafts[field] ?? listValue(value));
+        setField(field, parsed);
+        setListDrafts((current) => ({ ...current, [field]: listValue(parsed) }));
+      } : undefined,
     };
 
     return (
@@ -153,15 +181,20 @@ export default function AdminProjectEditorPage() {
             {PROJECT_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
           </select>
         ) : definition.type === "subcategory" ? (
-          <select required value={formConfig.value} onChange={(event) => setField(field, event.target.value)}>
-            {categoryConfig.subcategories.map((item) => <option key={item.value} value={item.value}>{item.value}</option>)}
-          </select>
+          customSubcategoryMode ? (
+            <input required type="text" maxLength={100} value={project.subcategory} placeholder="e.g. Brochure Design" onChange={(event) => setProject((current) => ({ ...current, subcategory: event.target.value }))} />
+          ) : (
+            <select required value={formConfig.value} onChange={(event) => setField(field, event.target.value)}>
+              {categoryConfig.subcategories.map((item) => <option key={item.value} value={item.value}>{item.value}</option>)}
+              <option value={CUSTOM_SUBCATEGORY}>➕ Custom...</option>
+            </select>
+          )
         ) : definition.type === "textarea" ? (
           <textarea {...commonProps} rows={field === "description" ? 3 : 4} />
         ) : (
           <input {...commonProps} type={definition.type} />
         )}
-        {definition.hint && <small>{definition.hint}</small>}
+        {field === "tools" ? <small>Separate multiple tools with commas. Example: Photoshop, Illustrator, Figma</small> : definition.hint && <small>{definition.hint}</small>}
       </label>
     );
   };
@@ -206,7 +239,12 @@ export default function AdminProjectEditorPage() {
         setError("That URL slug is already in use.");
         return;
       }
-      await projectService.saveProject({ ...project, animatedCover: Boolean(hasAnimatedCoverAssets && project.animatedCover) }, projectId, user.uid);
+      let projectWithListDrafts = { ...project };
+      Object.entries(listDrafts).forEach(([field, draft]) => {
+        const definition = FIELD_DEFINITIONS[field];
+        if (definition?.type === "list") projectWithListDrafts = writePath(projectWithListDrafts, definition.path, parseList(draft));
+      });
+      await projectService.saveProject({ ...projectWithListDrafts, animatedCover: Boolean(hasAnimatedCoverAssets && project.animatedCover) }, projectId, user.uid);
       navigate("/admin", { replace: true });
     } catch (saveError) {
       setError(saveError.message || "Could not save project. Check Firestore permissions.");
@@ -242,12 +280,23 @@ export default function AdminProjectEditorPage() {
               <h2>Project details</h2>
               <div className="admin-form-grid">{categoryConfig.commonFields.map(renderField)}</div>
             </section>
-            {formConfig.sections.map((section) => (
-              <section className="admin-form-section" key={section.title}>
-                <h2>{section.title}</h2>
-                <div className="admin-form-grid">{section.fields.map(renderField)}</div>
+            {formConfig.sections.some((section) => section.fields.some((field) => CREATIVE_FIELDS.has(field))) && (
+              <section className="admin-form-section">
+                <h2>Creative Details</h2>
+                <div className="admin-form-grid">
+                  {[...new Set(formConfig.sections.flatMap((section) => section.fields).filter((field) => CREATIVE_FIELDS.has(field)))].map(renderField)}
+                </div>
               </section>
-            ))}
+            )}
+            {formConfig.sections.map((section) => {
+              const remainingFields = section.fields.filter((field) => !CREATIVE_FIELDS.has(field));
+              return remainingFields.length ? (
+                <section className="admin-form-section" key={section.title}>
+                  <h2>{section.title}</h2>
+                  <div className="admin-form-grid">{remainingFields.map(renderField)}</div>
+                </section>
+              ) : null;
+            })}
           </div>
           <section className="admin-project-form-media">
             <ProjectMediaManager media={project.media} category={project.category} subcategory={project.subcategory} mediaConfig={formConfig.media} onChange={(media) => setProject((current) => {
